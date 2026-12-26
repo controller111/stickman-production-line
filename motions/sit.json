@@ -1,0 +1,326 @@
+{
+ "_comment": "keys = [frame, value, interp]. Feet stay planted at x=0. Seated from frame 40 to 80 with the hip fixed.",
+ "name": "sit",
+ "views": [
+  "side"
+ ],
+ "fps": 24,
+ "frames": 120,
+ "phases": {
+  "stand": [
+   0,
+   11
+  ],
+  "sit_down": [
+   12,
+   39
+  ],
+  "seated": [
+   40,
+   80
+  ],
+  "stand_up": [
+   81,
+   108
+  ],
+  "stand_end": [
+   109,
+   119
+  ]
+ },
+ "side": {
+  "ik": {
+   "torso": {
+    "keys": [
+     [
+      0,
+      0,
+      "smooth"
+     ],
+     [
+      12,
+      0,
+      "smooth"
+     ],
+     [
+      27,
+      -30,
+      "smooth"
+     ],
+     [
+      40,
+      -4,
+      "smooth"
+     ],
+     [
+      80,
+      -4,
+      "smooth"
+     ],
+     [
+      93,
+      -32,
+      "smooth"
+     ],
+     [
+      108,
+      0,
+      "smooth"
+     ]
+    ]
+   },
+   "head": {
+    "keys": [
+     [
+      0,
+      0,
+      "smooth"
+     ],
+     [
+      12,
+      0,
+      "smooth"
+     ],
+     [
+      27,
+      20,
+      "smooth"
+     ],
+     [
+      40,
+      3,
+      "smooth"
+     ],
+     [
+      80,
+      3,
+      "smooth"
+     ],
+     [
+      93,
+      22,
+      "smooth"
+     ],
+     [
+      108,
+      0,
+      "smooth"
+     ]
+    ]
+   },
+   "hip_x": {
+    "keys": [
+     [
+      0,
+      0,
+      "smooth"
+     ],
+     [
+      12,
+      0,
+      "smooth"
+     ],
+     [
+      40,
+      -0.15,
+      "smooth"
+     ],
+     [
+      80,
+      -0.15,
+      "smooth"
+     ],
+     [
+      108,
+      0,
+      "smooth"
+     ]
+    ]
+   },
+   "hip_height": {
+    "keys": [
+     [
+      0,
+      0.3275,
+      "smooth"
+     ],
+     [
+      12,
+      0.3275,
+      "smooth"
+     ],
+     [
+      40,
+      0.18,
+      "smooth"
+     ],
+     [
+      80,
+      0.18,
+      "smooth"
+     ],
+     [
+      108,
+      0.3275,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_x": {
+    "keys": [
+     [
+      0,
+      0.0,
+      "smooth"
+     ],
+     [
+      60,
+      0.0,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_x_f": {
+    "keys": [
+     [
+      0,
+      -0.012,
+      "smooth"
+     ],
+     [
+      60,
+      -0.012,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_y": {
+    "keys": [
+     [
+      0,
+      0,
+      "smooth"
+     ],
+     [
+      60,
+      0,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_angle": {
+    "keys": [
+     [
+      0,
+      0,
+      "smooth"
+     ],
+     [
+      60,
+      0,
+      "smooth"
+     ]
+    ]
+   },
+   "upper_arm": {
+    "keys": [
+     [
+      0,
+      2,
+      "smooth"
+     ],
+     [
+      12,
+      2,
+      "smooth"
+     ],
+     [
+      27,
+      34,
+      "smooth"
+     ],
+     [
+      40,
+      8,
+      "smooth"
+     ],
+     [
+      80,
+      8,
+      "smooth"
+     ],
+     [
+      93,
+      38,
+      "smooth"
+     ],
+     [
+      108,
+      2,
+      "smooth"
+     ]
+    ]
+   },
+   "forearm": {
+    "keys": [
+     [
+      0,
+      8,
+      "smooth"
+     ],
+     [
+      12,
+      8,
+      "smooth"
+     ],
+     [
+      27,
+      24,
+      "smooth"
+     ],
+     [
+      40,
+      52,
+      "smooth"
+     ],
+     [
+      80,
+      52,
+      "smooth"
+     ],
+     [
+      93,
+      22,
+      "smooth"
+     ],
+     [
+      108,
+      8,
+      "smooth"
+     ]
+    ]
+   },
+   "hand": {
+    "keys": [
+     [
+      0,
+      0,
+      "smooth"
+     ],
+     [
+      60,
+      0,
+      "smooth"
+     ]
+    ]
+   }
+  }
+ },
+ "seat": {
+  "surface_height_H": 0.1105,
+  "hip_x_from_feet_H": -0.15,
+  "hip_height_H": 0.18,
+  "edge_x_H": -0.085
+ },
+ "shadow_x_H": 0.0
+}
