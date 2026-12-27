@@ -1,5 +1,4 @@
 {
- "_comment": "keys = [frame, value, interp]. Cross-legged on the floor, side view, hip fixed 40-80. v3: pelvis low (0.0675), ankle tucked just behind the hip (foot_x -0.012 near / -0.016 far) and 10 deg of foot angle, so the IK folds the leg with the knee FORWARD of the hip and slightly ABOVE it (knee 0.117,0.115 vs hip -0.022,0.075), shin dropping back under the thigh, toes peeking out in front. v2's foot_x -0.02 put the knee below the hip and read as a crouch on the knees. Arms: hands rest in the lap (wrist ~0.07,0.11), not on the knees.",
  "name": "sit_floor_v2",
  "views": [
   "side"
@@ -29,42 +28,48 @@
   ]
  },
  "side": {
-  "ik": {
+  "level_soles": true,
+  "joints": {
    "torso": {
     "keys": [
      [
       0,
-      0.0,
+      0,
       "smooth"
      ],
      [
       11,
-      0.0,
+      0,
       "smooth"
      ],
      [
       26,
-      -32.0,
+      -32,
       "smooth"
      ],
      [
       40,
-      -8.0,
+      -14,
       "smooth"
      ],
      [
       80,
-      -8.0,
+      -14,
       "smooth"
      ],
      [
       94,
-      -34.0,
+      -32,
       "smooth"
      ],
      [
       108,
-      0.0,
+      0,
+      "smooth"
+     ],
+     [
+      119,
+      0,
       "smooth"
      ]
     ]
@@ -73,349 +78,306 @@
     "keys": [
      [
       0,
-      0.0,
+      -2,
       "smooth"
      ],
      [
       11,
-      0.0,
+      -2,
       "smooth"
      ],
      [
       26,
-      18.0,
+      16,
       "smooth"
      ],
      [
       40,
-      -3.0,
+      4,
       "smooth"
      ],
      [
       80,
-      -3.0,
+      4,
       "smooth"
      ],
      [
       94,
-      18.0,
+      16,
       "smooth"
      ],
      [
       108,
-      0.0,
+      -2,
+      "smooth"
+     ],
+     [
+      119,
+      -2,
       "smooth"
      ]
     ]
    },
-   "hip_x": {
+   "upper_arm_n": {
     "keys": [
      [
       0,
-      0.0,
+      0,
       "smooth"
      ],
      [
       11,
-      0.0,
+      0,
       "smooth"
      ],
      [
       26,
-      -0.06,
+      -22,
       "smooth"
      ],
      [
       40,
-      -0.02,
+      -14,
       "smooth"
      ],
      [
       80,
-      -0.02,
+      -14,
       "smooth"
      ],
      [
       94,
-      -0.06,
+      -22,
       "smooth"
      ],
      [
       108,
-      0.0,
+      0,
+      "smooth"
+     ],
+     [
+      119,
+      0,
       "smooth"
      ]
     ]
    },
-   "hip_height": {
+   "forearm_n": {
     "keys": [
      [
       0,
-      0.3065,
+      16.7,
       "smooth"
      ],
      [
       11,
-      0.3065,
+      16.7,
       "smooth"
      ],
      [
       26,
-      0.17,
+      50,
       "smooth"
      ],
      [
       40,
-      0.0675,
+      60,
       "smooth"
      ],
      [
       80,
-      0.0675,
+      60,
       "smooth"
      ],
      [
       94,
-      0.17,
+      50,
       "smooth"
      ],
      [
       108,
-      0.3065,
+      16.7,
+      "smooth"
+     ],
+     [
+      119,
+      16.7,
       "smooth"
      ]
     ]
    },
-   "foot_x": {
+   "hand_n": {
     "keys": [
      [
       0,
-      0.0,
+      -3,
       "smooth"
      ],
      [
       11,
-      0.0,
+      -3,
       "smooth"
      ],
      [
       26,
-      -0.02,
+      -3,
       "smooth"
      ],
      [
       40,
-      -0.012,
+      -3,
       "smooth"
      ],
      [
       80,
-      -0.012,
+      -3,
       "smooth"
      ],
      [
       94,
-      -0.02,
+      -3,
       "smooth"
      ],
      [
       108,
-      0.0,
+      -3,
+      "smooth"
+     ],
+     [
+      119,
+      -3,
       "smooth"
      ]
     ]
    },
-   "foot_x_f": {
+   "thigh_n": {
     "keys": [
      [
       0,
-      -0.01,
+      0,
       "smooth"
      ],
      [
       11,
-      -0.01,
+      0,
       "smooth"
      ],
      [
       26,
-      -0.02,
+      55,
       "smooth"
      ],
      [
       40,
-      -0.016,
+      103,
       "smooth"
      ],
      [
       80,
-      -0.016,
+      103,
       "smooth"
      ],
      [
       94,
-      -0.02,
+      55,
       "smooth"
      ],
      [
       108,
-      -0.01,
+      0,
+      "smooth"
+     ],
+     [
+      119,
+      0,
       "smooth"
      ]
     ]
    },
-   "foot_y": {
+   "shin_n": {
     "keys": [
      [
       0,
-      0.0,
+      -43,
       "smooth"
      ],
      [
       11,
-      0.0,
+      -43,
       "smooth"
      ],
      [
       26,
-      0.0,
+      -100,
       "smooth"
      ],
      [
       40,
-      0.0,
+      -175,
       "smooth"
      ],
      [
       80,
-      0.0,
+      -175,
       "smooth"
      ],
      [
       94,
-      0.0,
+      -100,
       "smooth"
      ],
      [
       108,
-      0.0,
+      -43,
+      "smooth"
+     ],
+     [
+      119,
+      -43,
       "smooth"
      ]
     ]
    },
-   "foot_angle": {
+   "foot_n": {
     "keys": [
      [
       0,
-      0.0,
+      52,
       "smooth"
      ],
      [
       11,
-      0.0,
+      52,
       "smooth"
      ],
      [
       26,
-      6,
+      60,
       "smooth"
      ],
      [
       40,
-      10,
+      180,
       "smooth"
      ],
      [
       80,
-      10,
+      180,
       "smooth"
      ],
      [
       94,
-      6,
+      60,
       "smooth"
      ],
      [
       108,
-      0.0,
-      "smooth"
-     ]
-    ]
-   },
-   "upper_arm": {
-    "keys": [
-     [
-      0,
-      2.0,
+      52,
       "smooth"
      ],
      [
-      11,
-      2.0,
-      "smooth"
-     ],
-     [
-      26,
-      4.0,
-      "smooth"
-     ],
-     [
-      40,
-      -20.0,
-      "smooth"
-     ],
-     [
-      80,
-      -20.0,
-      "smooth"
-     ],
-     [
-      94,
-      3.65,
-      "smooth"
-     ],
-     [
-      108,
-      2.0,
-      "smooth"
-     ]
-    ]
-   },
-   "forearm": {
-    "keys": [
-     [
-      0,
-      8.0,
-      "smooth"
-     ],
-     [
-      11,
-      8.0,
-      "smooth"
-     ],
-     [
-      26,
-      55.0,
-      "smooth"
-     ],
-     [
-      40,
-      80.0,
-      "smooth"
-     ],
-     [
-      80,
-      80.0,
-      "smooth"
-     ],
-     [
-      94,
-      60.0,
-      "smooth"
-     ],
-     [
-      108,
-      8.0,
+      119,
+      52,
       "smooth"
      ]
     ]
@@ -424,37 +386,42 @@
     "keys": [
      [
       0,
-      2.0,
+      0,
       "smooth"
      ],
      [
       11,
-      2.0,
+      0,
       "smooth"
      ],
      [
       26,
-      2.0,
+      -26,
       "smooth"
      ],
      [
       40,
-      -26.0,
+      -20,
       "smooth"
      ],
      [
       80,
-      -26.0,
+      -20,
       "smooth"
      ],
      [
       94,
-      2.0,
+      -26,
       "smooth"
      ],
      [
       108,
-      2.0,
+      0,
+      "smooth"
+     ],
+     [
+      119,
+      0,
       "smooth"
      ]
     ]
@@ -463,62 +430,223 @@
     "keys": [
      [
       0,
-      8.0,
+      10.3,
       "smooth"
      ],
      [
       11,
-      8.0,
+      10.3,
       "smooth"
      ],
      [
       26,
-      30.0,
+      52,
       "smooth"
      ],
      [
       40,
-      84.0,
+      64,
       "smooth"
      ],
      [
       80,
-      84.0,
+      64,
       "smooth"
      ],
      [
       94,
-      30.0,
+      52,
       "smooth"
      ],
      [
       108,
-      8.0,
+      10.3,
+      "smooth"
+     ],
+     [
+      119,
+      10.3,
       "smooth"
      ]
     ]
    },
-   "hand": {
+   "hand_f": {
     "keys": [
      [
       0,
-      0.0,
+      3,
       "smooth"
      ],
      [
-      60,
-      0.0,
+      11,
+      3,
+      "smooth"
+     ],
+     [
+      26,
+      3,
+      "smooth"
+     ],
+     [
+      40,
+      3,
+      "smooth"
+     ],
+     [
+      80,
+      3,
+      "smooth"
+     ],
+     [
+      94,
+      3,
+      "smooth"
+     ],
+     [
+      108,
+      3,
+      "smooth"
+     ],
+     [
+      119,
+      3,
+      "smooth"
+     ]
+    ]
+   },
+   "thigh_f": {
+    "keys": [
+     [
+      0,
+      0,
+      "smooth"
+     ],
+     [
+      11,
+      0,
+      "smooth"
+     ],
+     [
+      26,
+      50,
+      "smooth"
+     ],
+     [
+      40,
+      100,
+      "smooth"
+     ],
+     [
+      80,
+      100,
+      "smooth"
+     ],
+     [
+      94,
+      50,
+      "smooth"
+     ],
+     [
+      108,
+      0,
+      "smooth"
+     ],
+     [
+      119,
+      0,
+      "smooth"
+     ]
+    ]
+   },
+   "shin_f": {
+    "keys": [
+     [
+      0,
+      -5,
+      "smooth"
+     ],
+     [
+      11,
+      -5,
+      "smooth"
+     ],
+     [
+      26,
+      -95,
+      "smooth"
+     ],
+     [
+      40,
+      -178,
+      "smooth"
+     ],
+     [
+      80,
+      -178,
+      "smooth"
+     ],
+     [
+      94,
+      -95,
+      "smooth"
+     ],
+     [
+      108,
+      -5,
+      "smooth"
+     ],
+     [
+      119,
+      -5,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_f": {
+    "keys": [
+     [
+      0,
+      5,
+      "smooth"
+     ],
+     [
+      11,
+      5,
+      "smooth"
+     ],
+     [
+      26,
+      55,
+      "smooth"
+     ],
+     [
+      40,
+      185,
+      "smooth"
+     ],
+     [
+      80,
+      185,
+      "smooth"
+     ],
+     [
+      94,
+      55,
+      "smooth"
+     ],
+     [
+      108,
+      5,
+      "smooth"
+     ],
+     [
+      119,
+      5,
       "smooth"
      ]
     ]
    }
   }
  },
- "seat": {
-  "surface_height_H": 0.0,
-  "hip_x_from_feet_H": -0.03,
-  "hip_height_H": 0.0675,
-  "edge_x_H": -0.085
- },
- "shadow_x_H": 0.0
+ "_comment": "keys = [frame, value, interp] (joints, not the hip->ankle IK: the IK forces the knee forward in one plane and cannot lay the leg flat). Seated 40-80: thigh nearly horizontal forward (abs 95 deg), knee at the front and LOW (0.145, 0.063 vs pelvis 0.066), shin folded straight back under the thigh (abs -80), foot tucked at 180 deg so the toes point forward at the floor. Far leg overlaps the near one (thigh abs 92 / shin abs -78) so it reads as one wide low mass, not a second column. Torso leans forward 14 deg, hands rest low in the lap."
 }
