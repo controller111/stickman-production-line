@@ -1,0 +1,8 @@
+{
+  "_comment": "an expression is only a choice of eye/brow layers, plus which closed mouth to show while silent",
+  "neutral":   {"eyes": "neutral", "brows": "neutral", "rest_mouth": "closed"},
+  "happy":     {"eyes": "happy",   "brows": "raised",  "rest_mouth": "closed_smile"},
+  "sad":       {"eyes": "neutral", "brows": "sad",     "rest_mouth": "closed_sad"},
+  "angry":     {"eyes": "neutral", "brows": "angry",   "rest_mouth": "closed_sad"},
+  "surprised": {"eyes": "wide",    "brows": "raised",  "rest_mouth": "half"}
+}
