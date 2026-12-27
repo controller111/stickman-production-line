@@ -1,93 +1,124 @@
 #!/usr/bin/env python3
-"""First minute of «قناة مش موجودة», cut from the repo's stickman body.
+"""First minute of «قناة مش موجودة» on one compositor: every shot goes through the same
+path as the 20s proof clip (soft key, contact shadow, night tint + TV rim).
 
-python tools/qanaa_first_minute.py            -> out/qanaa/first_minute_720p.mp4
-The body, poses and the girl's head/outfit are used exactly as they are in the repo;
-the plates come from the user's package (background_no_girl/), the voice is s1c.
+python tools/qanaa_first_minute.py --part 0 15     -> out/qanaa/_fm_00.mp4
+python tools/qanaa_first_minute.py --mux           -> out/qanaa/first_minute_720p.mp4
 """
-import os, sys, json, shutil, subprocess, numpy as np, cv2
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
-from stickman import pose, draw, motion
+import os, sys, subprocess, numpy as np, cv2
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import qanaa_20s as Q
+from stickman import pose, motion
 
-W, H, SS = 1920, 1080, 2
-OW, OH = 1280, 720
 FPS = 24
-BG_DIR = '/downloads/pkg/background_no_girl'
-OUT = os.path.join(ROOT, 'out', 'qanaa')
-CAPS = os.path.join(ROOT, 'films', 'qanaa', 'captions.ass')
-VOICE = os.path.join(ROOT, 'motions', 'audio', 'voice_first_minute.wav')
-OUTFIT = 'pyjama'
+PLATES = '/downloads/pkg/background_no_girl'
+OUT = os.path.join(Q.ROOT, 'out', 'qanaa')
+CAPS = os.path.join(Q.ROOT, 'films', 'qanaa', 'captions.ass')
+VOICE = os.path.join(Q.ROOT, 'motions', 'audio', 'voice_first_minute.wav')
 
-# (start, end, plate, [actors])  actor: pose, x, y, h, [x1 over the shot]
+# (start, end, plate, actor)  actor: kind, x, [x1 for a walk], h
 SHOTS = [
-    dict(t=(0.00, 3.60), plate='01', actors=[]),
-    dict(t=(3.60, 11.70), plate='02', actors=[]),
-    dict(t=(11.70, 18.50), plate='04', actors=[]),
-    dict(t=(18.50, 25.20), plate='22', actors=[]),
-    dict(t=(25.20, 31.65), plate='03', actors=[]),
-    dict(t=(31.65, 36.45), plate='15', actors=[]),
-    dict(t=(36.45, 43.15), plate='16', actors=[]),
-    dict(t=(43.15, 46.45), plate='05',
-         actors=[dict(pose='walk', x=300, x1=640, y=930, h=520)]),
-    dict(t=(46.45, 53.55), plate='06',
-         actors=[dict(pose='walk', x=560, x1=250, y=930, h=520)]),
-    dict(t=(53.55, 60.00), plate='04', actors=[dict(pose='stand', x=250, y=930, h=520)]),
+    dict(t=(0.00, 6.00), plate='04', kind='seated', x=760),
+    dict(t=(6.00, 11.70), plate='02', kind='seated', x=700),
+    dict(t=(11.70, 17.40), plate='04', kind='seated', x=800),
+    dict(t=(17.40, 23.00), plate='22', kind='seated', x=740),
+    dict(t=(23.00, 28.60), plate='03', kind='seated', x=720),
+    dict(t=(28.60, 34.10), plate='15', kind='seated', x=780),
+    dict(t=(34.10, 39.30), plate='16', kind='seated', x=700),
+    dict(t=(39.30, 43.15), plate='04', kind='seated', x=760),
+    dict(t=(43.15, 46.45), plate='05', kind='walk', x=300, x1=640),
+    dict(t=(46.45, 53.55), plate='06', kind='walk', x=560, x1=250),
+    dict(t=(53.55, 60.00), plate='04', kind='stand', x=250),
 ]
 
-
-def cover(path, w=W, h=H):
-    im = cv2.imread(path)
-    if im is not None:
-        im = im[:, :, ::-1]
-    if im is None:
-        from PIL import Image
-        im = np.array(Image.open(path).convert('RGB'))[:, :, ::-1]
-    k = max(w / im.shape[1], h / im.shape[0])
-    im = cv2.resize(im, (int(round(im.shape[1] * k)), int(round(im.shape[0] * k))), interpolation=cv2.INTER_LANCZOS4)
-    x0, y0 = (im.shape[1] - w) // 2, im.shape[0] - h
-    return cv2.resize(im[y0:y0 + h, x0:x0 + w], (w * SS, h * SS), interpolation=cv2.INTER_LANCZOS4)
+_bg = {}
+_sit = None
 
 
-def actor_pose(a, u):
-    if a['pose'] == 'walk':
-        mot = motion.load('walk_slow')
-        p = (u * (a.get('cycles', 2.0))) % 1.0
-        return pose.at(mot, 'side', p), a['x'] + (a['x1'] - a['x']) * u
-    if a['pose'] == 'sit':
-        mot = motion.load('sit')
-        return pose.at(mot, 'side', a.get('phase', 0.45)), a['x']
-    return pose.standing('side'), a['x']
+def plate(name):
+    if name not in _bg:
+        _bg[name] = Q.cover(os.path.join(PLATES, name + '.webp'))
+    return _bg[name]
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
-    plates = {s['plate']: cover(os.path.join(BG_DIR, s['plate'] + '.webp')) for s in SHOTS}
-    n = int(round(SHOTS[-1]['t'][1] * FPS))
-    tmp = os.path.join(OUT, '_fm.mp4')
-    ff = shutil.which('ffmpeg')
-    p = subprocess.Popen([ff, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H),
-                          '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
-                          '-pix_fmt', 'yuv420p', tmp], stdin=subprocess.PIPE)
+def shot_at(t):
+    for s in SHOTS:
+        if s['t'][0] <= t < s['t'][1]:
+            return s
+    return SHOTS[-1]
+
+
+def sit_pose(t, u):
+    """seated cross-legged, held, with breathing and a slow head/weight drift"""
+    global _sit
+    if _sit is None:
+        _sit = motion.load('sit_floor')
+    ph = 0.40 + 0.10 * np.sin(2 * np.pi * t / 7.0)      # stays inside seated_cross_legged
+    return pose.at(_sit, 'side', ph), 2.0 * np.sin(2 * np.pi * t / 4.2)
+
+
+def frame(t):
+    s = shot_at(t); u = (t - s['t'][0]) / (s['t'][1] - s['t'][0])
+    bg = plate(s['plate']).copy()
+    kind = s['kind']
+    if kind == 'seated':
+        O, bob = sit_pose(t, u)
+        x = s['x'] + 10.0 * np.sin(2 * np.pi * t / 11.0)
+        y = Q.GROUND + bob
+        img, a = Q.render_rgba(O, 'closed')
+    elif kind == 'walk':
+        mot = motion.load('walk_slow')                 # side view, but at a brisk cadence
+        O = pose.at(mot, 'side', ((t - s['t'][0]) / (mot['period_s'] * 0.6)) % 1.0)
+        x = s['x'] + (s['x1'] - s['x']) * u
+        y = Q.GROUND
+        img, a = Q.render_rgba(O, 'closed')
+    else:
+        O = pose.standing('side')
+        x, y = s['x'], Q.GROUND
+        img, a = Q.render_rgba(O, 'closed')
+    # the TV is on in this room: its light flickers on her face and clothes
+    g = 0.93 + 0.09 * (0.5 + 0.5 * np.sin(2 * np.pi * t / 2.7 + 1.3) * np.sin(2 * np.pi * t / 0.83))
+    img = np.clip(img.astype(np.float32) * g, 0, 255).astype(np.uint8)
+    Q.stamp(bg, img, a, x, y)
+    # slow camera move so no shot sits still
+    z = 1.0 + 0.05 * u
+    BW, BH = Q.W * Q.SS, Q.H * Q.SS                       # the buffer is supersampled
+    cw, ch = int(BW / z), int(BH / z)
+    cx = int((BW - cw) / 2 + 40 * Q.SS * (u - 0.5)); cy = int((BH - ch) / 2)
+    cx = max(0, min(BW - cw, cx)); cy = max(0, min(BH - ch, cy))
+    return cv2.resize(bg[cy:cy + ch, cx:cx + cw], (Q.OW, Q.OH), interpolation=cv2.INTER_AREA)
+
+
+def render(a, b, path):
+    n = int(round((b - a) * FPS))
+    p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                          '-s', '%dx%d' % (Q.OW, Q.OH), '-r', str(FPS), '-i', '-',
+                          '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
     for i in range(n):
-        t = i / FPS
-        s = next(s for s in SHOTS if s['t'][0] <= t < s['t'][1])
-        t0, t1 = s['t']
-        u = (t - t0) / (t1 - t0)
-        img = plates[s['plate']].copy()
-        for a in s['actors']:
-            O, x = actor_pose(a, u)
-            draw.character(img, O, OUTFIT, (x * SS, a['y'] * SS), a['h'] * SS, 'closed')
-        f = cv2.resize(img, (OW, OH), interpolation=cv2.INTER_AREA)
-        p.stdin.write(f.tobytes())
+        fr = frame(a + i / FPS)
+        p.stdin.write(fr.tobytes())   # cover()/stamp work in RGB; the pipe takes RGB as-is
     p.stdin.close(); p.wait()
+    print('wrote', path)
+
+
+def mux():
+    parts = sorted(f for f in os.listdir(OUT) if f.startswith('_fm_') and f.endswith('.mp4'))
+    lst = os.path.join(OUT, '_fm.txt')
+    with open(lst, 'w') as fh:
+        for f in parts:
+            fh.write("file '%s'\n" % os.path.join(OUT, f))
+    cat = os.path.join(OUT, '_fm_all.mp4')
+    subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', cat])
     out = os.path.join(OUT, 'first_minute_720p.mp4')
-    subprocess.check_call([ff, '-y', '-loglevel', 'error', '-i', tmp, '-i', VOICE, '-i', CAPS,
-                           '-map', '0:v', '-map', '1:a', '-vf', 'ass=%s' % CAPS,
-                           '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
-                           '-c:a', 'aac', '-b:a', '160k', '-shortest', out])
-    os.remove(tmp)
+    subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-i', cat, '-i', VOICE,
+                           '-vf', 'ass=%s' % CAPS, '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p',
+                           '-c:a', 'aac', '-shortest', out])
     print('wrote', out)
 
 
 if __name__ == '__main__':
-    main()
+    if '--mux' in sys.argv:
+        mux()
+    else:
+        a = float(sys.argv[sys.argv.index('--part') + 1]); b = float(sys.argv[sys.argv.index('--part') + 2])
+        render(a, b, os.path.join(OUT, '_fm_%02d.mp4' % int(a)))
