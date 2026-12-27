@@ -10,6 +10,10 @@ python tools/qanaa_20s.py     -> out/qanaa/qanaa_20s.mp4 + three stills
 import os, sys, json, shutil, subprocess, numpy as np, cv2
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
 from stickman import pose, draw, motion, talk
+from stickman import head as headlib
+# the head layers carry a wider canvas now (padded so nothing is cut); the pivot origin follows
+headlib.CROP['front'] = (20, 45, 385, 413)
+headlib.CROP['side'] = (398 - 48, 45 - 96, 750, 413)
 
 W, H, SS = 1920, 1080, 2
 OW, OH = 1280, 720
@@ -20,7 +24,7 @@ WAV = os.path.join(ROOT, 'motions', 'audio', 'voice_8s.wav')
 OUTFIT_FILE = os.path.join(ROOT, 'characters', 'slim', 'outfits_pyjama.json')
 PYJ = json.load(open(OUTFIT_FILE))
 
-GROUND, HPX, X0 = 930, 560, 380
+GROUND, HPX, X0 = 930, 560, 300
 T_TURN0, T_TURN1 = 1.2, 2.2          # the turn happens here
 T_WALK0, T_WALK1 = 5.0, 12.0
 T_TALK0 = 12.0
@@ -46,8 +50,22 @@ def render_rgba(O, mouth='closed'):
     w, h = int(HPX * SS * 1.9), int(HPX * SS * 1.45)
     img = np.full((h, w, 3), (255, 0, 255), np.uint8)
     draw.character(img, O, PYJ, (w / 2, h * 0.88), HPX * SS, mouth)
-    key = (img[..., 0] > 245) & (img[..., 1] < 10) & (img[..., 2] > 245)
-    a = np.where(key, 0, 255).astype(np.uint8)
+    # soft key: how magenta the pixel is gives its alpha, then the magenta is unmixed out of
+    # the colour, so the silhouette has no pink fringe against the plate
+    f0 = img.astype(np.float32)
+    d = np.clip(np.minimum(f0[..., 0], f0[..., 2]) - f0[..., 1], 0, 255)
+    a = 1.0 - d / 255.0
+    rgb = (f0 - (1 - a)[..., None] * np.array([255, 0, 255], np.float32)) / np.maximum(a, 0.08)[..., None]
+    img = np.clip(rgb, 0, 255).astype(np.uint8)
+    a = (a * 255).astype(np.uint8)
+    # night light: cool multiply, then a warm rim on the side facing the TV (screen left)
+    f = img.astype(np.float32) * np.array([0.74, 0.82, 0.97], np.float32)
+    ys, xs = np.nonzero(a)
+    if len(xs):
+        x0, x1 = xs.min(), xs.max(); w = max(1, x1 - x0)
+        warm = np.clip(1.0 - (np.arange(img.shape[1]) - x0) / (0.22 * w), 0, 1)[None, :, None]
+        f = f + warm * np.array([26, 15, 5], np.float32)
+    img = np.clip(f, 0, 255).astype(np.uint8)
     return img, a
 
 
@@ -57,6 +75,17 @@ def stamp(bg, img, a, x, y, sx=1.0):
         img = cv2.resize(img, (nw, img.shape[0]), interpolation=cv2.INTER_AREA)
         a = cv2.resize(a, (nw, a.shape[0]), interpolation=cv2.INTER_AREA)
     px = int(round(x * SS - img.shape[1] / 2)); py = int(round(y * SS - img.shape[0] * 0.88))
+    # soft contact shadow under the feet, drawn only in its own little box
+    cx_, cy_ = int(round(x * SS)), int(round(y * SS + 3 * SS))
+    rx_, ry_ = int(0.30 * HPX * SS), int(0.035 * HPX * SS)
+    bx0, bx1 = max(0, cx_ - rx_ - 30), min(bg.shape[1], cx_ + rx_ + 30)
+    by0, by1 = max(0, cy_ - ry_ - 30), min(bg.shape[0], cy_ + ry_ + 30)
+    if bx1 > bx0 and by1 > by0:
+        sh = np.zeros((by1 - by0, bx1 - bx0), np.float32)
+        cv2.ellipse(sh, (cx_ - bx0, cy_ - by0), (rx_, ry_), 0, 0, 360, 1.0, -1)
+        sh = cv2.GaussianBlur(sh, (0, 0), 9 * SS)
+        roi2 = bg[by0:by1, bx0:bx1].astype(np.float32)
+        bg[by0:by1, bx0:bx1] = np.clip(roi2 * (1 - 0.45 * sh[..., None]), 0, 255).astype(np.uint8)
     H_, W_ = img.shape[:2]
     x0, y0 = max(0, px), max(0, py)
     x1, y1 = min(bg.shape[1], px + W_), min(bg.shape[0], py + H_)
