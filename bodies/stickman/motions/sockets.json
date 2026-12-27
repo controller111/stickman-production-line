@@ -1,0 +1,51 @@
+{
+  "_comment": "offset in H from the joint. layer per view: 'behind' or 'front' of the body.",
+  "head": {
+    "joint": "neck",
+    "offset": [
+      0,
+      0
+    ],
+    "layer": {
+      "front": "front",
+      "back": "front",
+      "side": "front"
+    }
+  },
+  "back": {
+    "joint": "neck",
+    "offset": [
+      0,
+      0.08
+    ],
+    "layer": {
+      "front": "behind",
+      "back": "front",
+      "side": "behind"
+    }
+  },
+  "hand_r": {
+    "joint": "wrist_r",
+    "offset": [
+      0,
+      0.045
+    ],
+    "layer": {
+      "front": "front",
+      "back": "behind",
+      "side": "front"
+    }
+  },
+  "hand_l": {
+    "joint": "wrist_l",
+    "offset": [
+      0,
+      0.045
+    ],
+    "layer": {
+      "front": "front",
+      "back": "behind",
+      "side": "behind"
+    }
+  }
+}
