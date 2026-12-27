@@ -89,3 +89,16 @@ python f1_stage.py                # writes the stage contact sheet
   pushes the feet out of frame. A design decision for the user.
 - The side eye in the sheet sits high (7-31% of the face box vs 40-60% in the front), so it reads
   tucked under the fringe. Left as drawn.
+
+### Plate 04 is the judge for the composite (user's call, Dec 28 01:32)
+
+`films/qanaa/assets/ref04_user.png` (1280x720 copy the user sent). Measured on it, scaled to the
+2048 plate space: her face box is **x 696-866, y 379-587** (170 x 208). In that plate the profile
+face is almost fully visible (eye, nose, mouth, chin), the fringe sits on the forehead only, and
+the hair mass is above and behind her. The white teddy bear she hugs has **no asset in the repo**.
+
+So for the room shots: the side wig must leave that face visible (today it covers ~40% of the face
+box width and the fringe sits on the eye), the character is mirrored so she faces the TV (left),
+and she is sized to the plate's head with the frame re-framed (render taller and crop) instead of
+shrunk. Captions: `films/qanaa/captions.ass` holds «قناة مش موجودة.» with no doubled letter; the
+duplicated ش the user saw is a burn-in shaping/spacing artifact to check glyph by glyph.
