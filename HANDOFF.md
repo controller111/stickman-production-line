@@ -102,3 +102,21 @@ box width and the fringe sits on the eye), the character is mirrored so she face
 and she is sized to the plate's head with the frame re-framed (render taller and crop) instead of
 shrunk. Captions: `films/qanaa/captions.ass` holds «قناة مش موجودة.» with no doubled letter; the
 duplicated ش the user saw is a burn-in shaping/spacing artifact to check glyph by glyph.
+
+### Decisions from main (Dec 28 01:33) and the next step
+
+- Teddy bear: no layer, skip it for now; main will send one if the user agrees.
+- Pose: **allowed to create a new motion file** `motions/sit_floor_v2.json` (the rule only forbids
+  editing existing motion files). Target, from plate 04: cross-legged, both legs folded in front of
+  her and off the ground, not a crouch on the knees.
+- Captions: burn one frame and check «مش موجودة» letter by letter before the full render.
+- Face: keep aligning on plate 04's eye and nose for now; the user is drawing a new head.
+
+`motions/sit_floor.json` format: `{name, views:["side"], fps, frames, phases:{stand, sit_down_floor,
+seated_cross_legged, stand_up_floor, stand_end}, side:{ik:{torso, head, hip_x, hip_height, foot_x,
+foot_x_f, foot_y, foot_angle, upper_arm, forearm, upper_arm_f, forearm_f, hand}}, seat:{...},
+shadow_x_H}` where every channel is `{keys: [[frame, value, interp], ...]}`. In the current file the
+seated phase (frames 40-80) holds hip_height 0.048, foot_x -0.0389, foot_y 0.0253, foot_angle 165,
+and that is what reads as a crouch. v2 should hold the same phase window but put the feet in front
+of the hips near the floor (foot_x positive, foot_y small) and drop the knee, then be checked as a
+still against plate 04 before it goes into any render.
