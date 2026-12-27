@@ -1,0 +1,9 @@
+{
+ "name": "slim",
+ "_units": "fractions of H (top of hair to sole), measured on ref/turnaround.png (sole y=1228, H=1166 px)",
+ "front": {"_": "x from centreline, y above the hip", "shoulder": [0.060, 0.279], "elbow": [0.104, 0.130], "wrist": [0.121, -0.018],
+           "hip": [0.048, 0.0], "knee": [0.052, -0.145], "ankle": [0.056, -0.288]},
+ "neck_up": 0.328, "ankle_h": 0.053, "chin_above_neck": 0.031,
+ "skin": {"color": [255, 255, 255], "shade": [224, 224, 228], "arm_width": 0.0155, "leg_width": 0.018, "neck_width": 0.023, "outline": 0.0036},
+ "head_pivot_px": {"front": [201, 412], "side": [569, 412], "back": [953, 412]}
+}
