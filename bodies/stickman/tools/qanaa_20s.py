@@ -12,8 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.ins
 from stickman import pose, draw, motion, talk
 from stickman import head as headlib
 # the head layers carry a wider canvas now (padded so nothing is cut); the pivot origin follows
-headlib.CROP['front'] = (20, 45, 385, 413)
-headlib.CROP['side'] = (398 - 48, 45 - 96, 750, 413)
+headlib.CROP['front'] = (-32.4, -4.7, 385, 413)
+headlib.CROP['side'] = (172.4, -4.3, 750, 413)
 
 W, H, SS = 1920, 1080, 2
 OW, OH = 1280, 720
