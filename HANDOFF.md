@@ -63,3 +63,29 @@ python f1_stage.py                # writes the stage contact sheet
 - The caption track must be the script's own words at the original timings; re-splitting must not recompute times proportionally, and no line may end on a single orphan word.
 - Sockets are wired to the joints but have not been tested with attachments on the stickman body.
 - Films two, three and four are scripts and voices only; nothing is built for them.
+
+## qanaa — state after the 1:08 AM run (branch `qanaa-build`, commits 6d4df1a, 8d4edea, ed58728)
+
+- The user's wig is in the repo: `bodies/stickman/films/qanaa/assets/girl_short_wig_only.svg`
+  (4 paths: front, back, side, and the small one is the ear cut-out).
+- `tools/qanaa_wig.py` rebuilds the head layers from the pre-wig ones (git 06eeb86) + the wig at 4x.
+  Front is the approved 1:1 face-box mapping; the side is scaled off the head box (1.30) and anchored
+  so the hair ends 0.60 of a face height below the chin, like the front. It writes
+  `characters/slim/head/head_crop.json`, which `qanaa_20s.py` applies to `head.CROP` (the engine file
+  is never edited). Mouth layers are re-pasted from the old canvas by `(-X0, -Y0)`.
+- `tools/qanaa_wig_still.py` renders the two wig stills with **no night tint**.
+- `tools/qanaa_first_minute.py`: the shot list now follows the narration in `films/qanaa/captions.ass`.
+  Plates 03/15/16 are the TV broadcast (anchor) and are inserts with no character; the girl only goes
+  on plates that draw her (04, 22), flipped so she faces the TV, with her face box landing on the
+  drawn girl's face box (`FACE` table, plate px) and `HEAD_SCALE` (default 1.45).
+- Environment: the workspace box needs `pip install opencv-python-headless`; `/downloads/pkg` is gone,
+  the plates live at `films/qanaa/plates/` on this branch.
+
+### Open
+- `side_eyes_closed.png` (transparent 352x368) still not sent by the user; sleep pose keeps the eye open.
+- The seated pose (`sit_floor`, `seated_cross_legged`) reads as a crouch from the side — needs the
+  motion fixed, not the renderer.
+- The engine's head/body ratio is smaller than the drawn girl's in the plates; matching her size 1:1
+  pushes the feet out of frame. A design decision for the user.
+- The side eye in the sheet sits high (7-31% of the face box vs 40-60% in the front), so it reads
+  tucked under the fringe. Left as drawn.
