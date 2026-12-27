@@ -1,0 +1,16 @@
+{
+ "_comment": "her pyjama: the engine's winter cut recoloured blue with white stars; kept out of outfits.json so no engine file is edited",
+ "top": "#4a76ad",
+ "sleeve": 1.0,
+ "trim": "#dbe6f4",
+ "stars": "#e9eff8",
+ "star_n": 12,
+ "pants": "#4a76ad",
+ "shoes": [
+  "bare"
+ ],
+ "skin": "#f0912b",
+ "skin_shade": "#d97c1e",
+ "hair": "#3a2820",
+ "hair_len": 0.3
+}
