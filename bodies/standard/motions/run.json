@@ -1,0 +1,463 @@
+{
+ "_comment": "keys = [phase, value, interp]. phase 0..1 = one cycle (two steps). speed in body heights per second.",
+ "name": "run",
+ "views": [
+  "side",
+  "front",
+  "back"
+ ],
+ "fps": 24,
+ "period_s": 0.4166666666666667,
+ "video_s": 4.166666666666667,
+ "speed_H_per_s": 3.1,
+ "contact_phase": [
+  0.0,
+  0.18
+ ],
+ "side": {
+  "offset": {
+   "n": 0.0,
+   "f": 0.5
+  },
+  "ik": {
+   "torso": {
+    "keys": [
+     [
+      0,
+      -10,
+      "spline"
+     ],
+     [
+      0.25,
+      -11,
+      "spline"
+     ],
+     [
+      0.5,
+      -10,
+      "spline"
+     ],
+     [
+      0.75,
+      -11,
+      "spline"
+     ]
+    ]
+   },
+   "head": {
+    "keys": [
+     [
+      0,
+      7,
+      "linear"
+     ],
+     [
+      0.5,
+      7,
+      "linear"
+     ]
+    ]
+   },
+   "hip_x": {
+    "keys": [
+     [
+      0,
+      0,
+      "linear"
+     ],
+     [
+      0.5,
+      0,
+      "linear"
+     ]
+    ]
+   },
+   "hip_height": {
+    "keys": [
+     [
+      0,
+      0.297,
+      "spline"
+     ],
+     [
+      0.07,
+      0.29,
+      "spline"
+     ],
+     [
+      0.18,
+      0.3,
+      "spline"
+     ],
+     [
+      0.34,
+      0.318,
+      "spline"
+     ],
+     [
+      0.5,
+      0.297,
+      "spline"
+     ],
+     [
+      0.57,
+      0.29,
+      "spline"
+     ],
+     [
+      0.68,
+      0.3,
+      "spline"
+     ],
+     [
+      0.84,
+      0.318,
+      "spline"
+     ]
+    ]
+   },
+   "foot_x": {
+    "keys": [
+     [
+      0,
+      0.098,
+      "linear"
+     ],
+     [
+      0.18,
+      -0.1345,
+      "spline"
+     ],
+     [
+      0.34,
+      -0.165,
+      "spline"
+     ],
+     [
+      0.55,
+      -0.035,
+      "spline"
+     ],
+     [
+      0.75,
+      0.11,
+      "spline"
+     ],
+     [
+      0.9,
+      0.125,
+      "spline"
+     ]
+    ]
+   },
+   "foot_y": {
+    "keys": [
+     [
+      0,
+      0,
+      "linear"
+     ],
+     [
+      0.18,
+      0,
+      "spline"
+     ],
+     [
+      0.34,
+      0.075,
+      "spline"
+     ],
+     [
+      0.55,
+      0.1,
+      "spline"
+     ],
+     [
+      0.75,
+      0.065,
+      "spline"
+     ],
+     [
+      0.9,
+      0.022,
+      "spline"
+     ]
+    ]
+   },
+   "foot_angle": {
+    "keys": [
+     [
+      0,
+      0,
+      "spline"
+     ],
+     [
+      0.09,
+      0,
+      "spline"
+     ],
+     [
+      0.18,
+      -18,
+      "spline"
+     ],
+     [
+      0.34,
+      -55,
+      "spline"
+     ],
+     [
+      0.55,
+      -32,
+      "spline"
+     ],
+     [
+      0.75,
+      0,
+      "spline"
+     ],
+     [
+      0.9,
+      8,
+      "spline"
+     ]
+    ]
+   },
+   "upper_arm": {
+    "keys": [
+     [
+      0,
+      -38,
+      "smooth"
+     ],
+     [
+      0.5,
+      46,
+      "smooth"
+     ]
+    ]
+   },
+   "forearm": {
+    "keys": [
+     [
+      0,
+      72,
+      "smooth"
+     ],
+     [
+      0.5,
+      95,
+      "smooth"
+     ]
+    ]
+   },
+   "hand": {
+    "keys": [
+     [
+      0,
+      0,
+      "linear"
+     ],
+     [
+      0.5,
+      0,
+      "linear"
+     ]
+    ]
+   }
+  }
+ },
+ "offset": {
+  "r": 0.0,
+  "l": 0.5
+ },
+ "stance": [
+  0.0,
+  0.18
+ ],
+ "leg": {
+  "foot_z": {
+   "keys": [
+    [
+     0,
+     0.042,
+     "linear"
+    ],
+    [
+     0.18,
+     -0.042,
+     "spline"
+    ],
+    [
+     0.5,
+     -0.024,
+     "spline"
+    ],
+    [
+     0.8,
+     0.042,
+     "spline"
+    ]
+   ]
+  },
+  "foot_lift": {
+   "keys": [
+    [
+     0,
+     0.0,
+     "linear"
+    ],
+    [
+     0.18,
+     0.0,
+     "spline"
+    ],
+    [
+     0.34,
+     0.0203,
+     "spline"
+    ],
+    [
+     0.55,
+     0.027,
+     "spline"
+    ],
+    [
+     0.85,
+     0.0099,
+     "spline"
+    ]
+   ]
+  }
+ },
+ "body": {
+  "hip_height": {
+   "keys": [
+    [
+     0,
+     0.2445,
+     "spline"
+    ],
+    [
+     0.07,
+     0.236,
+     "spline"
+    ],
+    [
+     0.18,
+     0.246,
+     "spline"
+    ],
+    [
+     0.34,
+     0.256,
+     "spline"
+    ],
+    [
+     0.5,
+     0.2445,
+     "spline"
+    ],
+    [
+     0.57,
+     0.236,
+     "spline"
+    ],
+    [
+     0.68,
+     0.246,
+     "spline"
+    ],
+    [
+     0.84,
+     0.256,
+     "spline"
+    ]
+   ]
+  },
+  "air": {
+   "keys": [
+    [
+     0,
+     0,
+     "linear"
+    ],
+    [
+     0.18,
+     0,
+     "ballistic",
+     0.022
+    ],
+    [
+     0.5,
+     0,
+     "linear"
+    ],
+    [
+     0.68,
+     0,
+     "ballistic",
+     0.022
+    ]
+   ]
+  }
+ },
+ "arm": {
+  "swing_deg": {
+   "keys": [
+    [
+     0,
+     -24,
+     "smooth"
+    ],
+    [
+     0.5,
+     26,
+     "smooth"
+    ]
+   ]
+  },
+  "flex_deg": {
+   "keys": [
+    [
+     0,
+     14,
+     "smooth"
+    ],
+    [
+     0.5,
+     20,
+     "smooth"
+    ]
+   ]
+  },
+  "raise_deg": {
+   "keys": [
+    [
+     0,
+     7,
+     "linear"
+    ],
+    [
+     0.5,
+     7,
+     "linear"
+    ]
+   ]
+  },
+  "bend_deg": {
+   "keys": [
+    [
+     0,
+     10,
+     "linear"
+    ],
+    [
+     0.5,
+     10,
+     "linear"
+    ]
+   ]
+  }
+ }
+}

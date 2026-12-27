@@ -1,0 +1,17 @@
+{
+  "_comment": "keys = [frame, value, interp to next (, apex for ballistic)]. Heights in fractions of H. airborne_frames: both feet are off the ground, ground rules do not apply.",
+  "name": "jump", "views": ["front", "back"], "fps": 24, "frames": 60, "video_loops": 2,
+  "phases": {"crouch": [0, 15], "takeoff": [16, 20], "airborne": [21, 34], "landing": [35, 40], "recover": [41, 59]},
+  "airborne_frames": [21, 34], "takeoff_frame": 20, "landing_frame": 35,
+  "area": [560, 0, 1360, 950],
+  "body": {
+    "hip_height": {"keys": [[0, 0.2565, "linear"], [6, 0.2565, "smooth"], [15, 0.197, "smooth"], [20, 0.2585, "smooth"], [27, 0.232, "smooth"], [35, 0.2555, "smooth"], [40, 0.199, "smooth"], [52, 0.2565, "linear"]]},
+    "air": {"keys": [[0, 0, "linear"], [20, 0, "ballistic", 0.13], [35, 0, "linear"]]}
+  },
+  "arm": {
+    "swing_deg": {"keys": [[0, 0, "linear"], [6, 0, "smooth"], [15, -40, "smooth"], [20, 10, "smooth"], [27, 0, "smooth"], [35, 0, "smooth"], [40, 28, "smooth"], [52, 0, "linear"]]},
+    "raise_deg": {"keys": [[0, 0, "linear"], [6, 0, "smooth"], [15, 4, "smooth"], [20, 62, "smooth"], [27, 122, "smooth"], [35, 50, "smooth"], [40, 28, "smooth"], [52, 0, "linear"]]},
+    "bend_deg": {"keys": [[0, 0, "smooth"], [15, 0, "smooth"], [27, 22, "smooth"], [40, 0, "linear"]]},
+    "flex_deg": {"keys": [[0, 0, "smooth"], [15, 6, "smooth"], [27, 0, "smooth"], [40, 14, "smooth"], [52, 0, "linear"]]}
+  }
+}

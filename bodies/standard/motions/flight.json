@@ -1,0 +1,43 @@
+{
+  "_comment": "seamless loop. keys = [frame, value, interp]. 'front'/'back' use body/leg/arm; 'side' gives joint angles of the side rig (+ = counter-clockwise, character faces right).",
+  "name": "flight", "views": ["front", "back", "side"], "fps": 24, "frames": 48, "video_loops": 2,
+  "ground": false, "hand": "fist", "transition_s": 1.0, "height_lead": 1.4,
+  "area": [260, 0, 1660, 950],
+  "body": {
+    "tilt_deg": {"keys": [[0, -55, "smooth"], [24, -59, "smooth"]]},
+    "head_tilt_deg": {"keys": [[0, -22, "smooth"], [24, -26, "smooth"]]},
+    "height": {"keys": [[0, 0.50, "smooth"], [24, 0.53, "smooth"]]},
+    "shift_to_right": {"keys": [[0, -0.10, "linear"]]},
+    "hip_height": {"keys": [[0, 0.2575, "linear"]]}
+  },
+  "leg": {
+    "foot_in": {"keys": [[0, 0.02, "linear"]]},
+    "r_foot_z": {"keys": [[0, -0.05, "smooth"], [24, -0.01, "smooth"]]},
+    "l_foot_z": {"keys": [[0, -0.01, "smooth"], [24, -0.05, "smooth"]]},
+    "r_foot_lift": {"keys": [[0, 0.004, "smooth"], [24, 0.018, "smooth"]]},
+    "l_foot_lift": {"keys": [[0, 0.018, "smooth"], [24, 0.004, "smooth"]]}
+  },
+  "arm": {
+    "r_raise_deg": {"keys": [[0, 128, "smooth"], [24, 133, "smooth"]]},
+    "l_raise_deg": {"keys": [[0, 14, "smooth"], [24, 19, "smooth"]]}
+  },
+  "side": {
+    "root_height": {"keys": [[0, 0.46, "smooth"], [24, 0.49, "smooth"]]},
+    "joints": {
+      "torso": {"keys": [[0, -80, "smooth"], [24, -84, "smooth"]]},
+      "head": {"keys": [[0, 64, "smooth"], [24, 68, "smooth"]]},
+      "upper_arm_n": {"keys": [[0, 160, "smooth"], [24, 156, "smooth"]]},
+      "forearm_n": {"keys": [[0, -6, "linear"]]},
+      "upper_arm_f": {"keys": [[0, 150, "smooth"], [24, 156, "smooth"]]},
+      "forearm_f": {"keys": [[0, -4, "linear"]]},
+      "hand_n": {"keys": [[0, 0, "linear"]]},
+      "hand_f": {"keys": [[0, 0, "linear"]]},
+      "thigh_n": {"keys": [[0, -10, "smooth"], [24, -2, "smooth"]]},
+      "shin_n": {"keys": [[0, -4, "smooth"], [24, -10, "smooth"]]},
+      "foot_n": {"keys": [[0, -52, "linear"]]},
+      "thigh_f": {"keys": [[0, -2, "smooth"], [24, -10, "smooth"]]},
+      "shin_f": {"keys": [[0, -10, "smooth"], [24, -4, "smooth"]]},
+      "foot_f": {"keys": [[0, -52, "linear"]]}
+    }
+  }
+}

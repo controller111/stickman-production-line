@@ -1,0 +1,24 @@
+{
+  "name": "talk",
+  "fps": 24,
+  "lipsync": {
+    "mode": "syllables",
+    "gate_db": 30,
+    "dip_db": 2.0,
+    "min_gap_ms": 110,
+    "open_frames": 2
+  },
+  "blink": {
+    "every_s": 2.6,
+    "frames": 3
+  },
+  "expressions_timeline": [
+    [
+      0.0,
+      "neutral"
+    ]
+  ],
+  "head": {
+    "hair": "wig_short"
+  }
+}
