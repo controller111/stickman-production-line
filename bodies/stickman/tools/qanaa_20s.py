@@ -13,7 +13,10 @@ from stickman import pose, draw, motion, talk
 from stickman import head as headlib
 # the head layers carry a wider canvas now (padded so nothing is cut); the pivot origin follows
 headlib.CROP['front'] = (-32.4, -4.7, 385, 413)
-headlib.CROP['side'] = (172.4, -4.3, 750, 413)
+_hc = os.path.join(ROOT, 'characters', 'slim', 'head', 'head_crop.json')
+if os.path.exists(_hc):
+    for _v, (_cx, _cy) in json.load(open(_hc)).items():
+        headlib.CROP[_v] = (_cx, _cy, headlib.CROP[_v][2], headlib.CROP[_v][3])
 
 W, H, SS = 1920, 1080, 2
 OW, OH = 1280, 720
@@ -45,7 +48,7 @@ def cover(path):
     return cv2.resize(im[y0:y0 + H, x0:x0 + W], (W * SS, H * SS), interpolation=cv2.INTER_LANCZOS4)
 
 
-def render_rgba(O, mouth='closed'):
+def render_rgba(O, mouth='closed', tint=True):
     """the character alone on a key colour, so it can be scaled and laid on the plate"""
     w, h = int(HPX * SS * 1.9), int(HPX * SS * 1.45)
     img = np.full((h, w, 3), (255, 0, 255), np.uint8)
@@ -59,9 +62,9 @@ def render_rgba(O, mouth='closed'):
     img = np.clip(rgb, 0, 255).astype(np.uint8)
     a = (a * 255).astype(np.uint8)
     # night light: cool multiply, then a warm rim on the side facing the TV (screen left)
-    f = img.astype(np.float32) * np.array([0.74, 0.82, 0.97], np.float32)
+    f = img.astype(np.float32) * (np.array([0.74, 0.82, 0.97], np.float32) if tint else 1.0)
     ys, xs = np.nonzero(a)
-    if len(xs):
+    if len(xs) and tint:
         x0, x1 = xs.min(), xs.max(); w = max(1, x1 - x0)
         warm = np.clip(1.0 - (np.arange(img.shape[1]) - x0) / (0.22 * w), 0, 1)[None, :, None]
         f = f + warm * np.array([26, 15, 5], np.float32)
