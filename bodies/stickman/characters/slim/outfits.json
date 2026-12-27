@@ -1,16 +1,170 @@
 {
- "base":       {"top": "#e2e2e4", "shorts": "#d6d6d9", "shoes": ["bare"]},
- "football":   {"top": "#d8201c", "sleeve": 0.42, "trim": "#ffffff", "shorts": "#d8201c", "shoes": ["sneaker", "#d8201c"]},
- "basketball": {"top": "#1f57c3", "trim": "#ffffff", "emblem": "ball", "shorts": "#1f57c3", "shoes": ["sneaker", "#1f57c3"]},
- "suit":       {"top": "#26262a", "sleeve": 1.0, "shirt_front": "#ffffff", "tie": "#111114", "pants": "#26262a", "shoes": ["dress", "#1b1b1e"]},
- "thobe":      {"robe": "#ffffff", "top": "#ffffff", "sleeve": 1.0, "shoes": ["sandal", "#8a5a2b"], "hat": "ghutra"},
- "shemagh":    {"robe": "#e6d3b0", "top": "#e6d3b0", "sleeve": 1.0, "shoes": ["sandal", "#8a5a2b"], "hat": "shemagh"},
- "school":     {"top": "#ffffff", "sleeve": 0.42, "tie": "#24407a", "pants": "#17264f", "shoes": ["sneaker", "#24407a"], "back": "backpack"},
- "hero":       {"top": "#1f57c3", "sleeve": 1.0, "pants": "#1f57c3", "belt": "#f2c42c", "emblem": "bolt", "cape": "#d8201c", "shoes": ["boot", "#d8201c"]},
- "winter":     {"top": "#4b627f", "sleeve": 1.0, "puffy": true, "pants": "#3b3b40", "scarf": "#b32424", "shoes": ["boot", "#8a5a2b"], "hat": "beanie"},
- "doctor":     {"top": "#77b6e8", "sleeve": 1.0, "sleeve_color": "#ffffff", "pants": "#77b6e8", "coat": "#ffffff", "neckwear": "stethoscope", "shoes": ["sneaker", "#f4f4f4"]},
- "thief":      {"top": "#3a3a3e", "sleeve": 1.0, "stripes": "#9a9aa0", "pants": "#222226", "shoes": ["sneaker", "#222226"], "hat": "thief", "face": "mask", "hold": "bag"},
- "police":     {"top": "#17264f", "sleeve": 1.0, "pants": "#17264f", "belt": "#111114", "emblem": "badge", "shoes": ["dress", "#1b1b1e"], "hat": "police"},
- "farmer":     {"robe": "#a9cdf0", "top": "#a9cdf0", "sleeve": 1.0, "shoes": ["sandal", "#8a5a2b"], "hat": "turban", "hold": "axe"},
- "elder":      {"robe": "#5a3516", "top": "#5a3516", "sleeve": 1.0, "shoes": ["sandal", "#8a5a2b"], "hat": "turban", "face": "mustache", "hold": "staff"}
+ "base": {
+  "top": "#e2e2e4",
+  "shorts": "#d6d6d9",
+  "shoes": [
+   "bare"
+  ]
+ },
+ "football": {
+  "top": "#d8201c",
+  "sleeve": 0.42,
+  "trim": "#ffffff",
+  "shorts": "#d8201c",
+  "shoes": [
+   "sneaker",
+   "#d8201c"
+  ]
+ },
+ "basketball": {
+  "top": "#1f57c3",
+  "trim": "#ffffff",
+  "emblem": "ball",
+  "shorts": "#1f57c3",
+  "shoes": [
+   "sneaker",
+   "#1f57c3"
+  ]
+ },
+ "suit": {
+  "top": "#26262a",
+  "sleeve": 1.0,
+  "shirt_front": "#ffffff",
+  "tie": "#111114",
+  "pants": "#26262a",
+  "shoes": [
+   "dress",
+   "#1b1b1e"
+  ]
+ },
+ "thobe": {
+  "robe": "#ffffff",
+  "top": "#ffffff",
+  "sleeve": 1.0,
+  "shoes": [
+   "sandal",
+   "#8a5a2b"
+  ],
+  "hat": "ghutra"
+ },
+ "shemagh": {
+  "robe": "#e6d3b0",
+  "top": "#e6d3b0",
+  "sleeve": 1.0,
+  "shoes": [
+   "sandal",
+   "#8a5a2b"
+  ],
+  "hat": "shemagh"
+ },
+ "school": {
+  "top": "#ffffff",
+  "sleeve": 0.42,
+  "tie": "#24407a",
+  "pants": "#17264f",
+  "shoes": [
+   "sneaker",
+   "#24407a"
+  ],
+  "back": "backpack"
+ },
+ "hero": {
+  "top": "#1f57c3",
+  "sleeve": 1.0,
+  "pants": "#1f57c3",
+  "belt": "#f2c42c",
+  "emblem": "bolt",
+  "cape": "#d8201c",
+  "shoes": [
+   "boot",
+   "#d8201c"
+  ]
+ },
+ "winter": {
+  "top": "#4b627f",
+  "sleeve": 1.0,
+  "puffy": true,
+  "pants": "#3b3b40",
+  "scarf": "#b32424",
+  "shoes": [
+   "boot",
+   "#8a5a2b"
+  ],
+  "hat": "beanie"
+ },
+ "doctor": {
+  "top": "#77b6e8",
+  "sleeve": 1.0,
+  "sleeve_color": "#ffffff",
+  "pants": "#77b6e8",
+  "coat": "#ffffff",
+  "neckwear": "stethoscope",
+  "shoes": [
+   "sneaker",
+   "#f4f4f4"
+  ]
+ },
+ "thief": {
+  "top": "#3a3a3e",
+  "sleeve": 1.0,
+  "stripes": "#9a9aa0",
+  "pants": "#222226",
+  "shoes": [
+   "sneaker",
+   "#222226"
+  ],
+  "hat": "thief",
+  "face": "mask",
+  "hold": "bag"
+ },
+ "police": {
+  "top": "#17264f",
+  "sleeve": 1.0,
+  "pants": "#17264f",
+  "belt": "#111114",
+  "emblem": "badge",
+  "shoes": [
+   "dress",
+   "#1b1b1e"
+  ],
+  "hat": "police"
+ },
+ "farmer": {
+  "robe": "#a9cdf0",
+  "top": "#a9cdf0",
+  "sleeve": 1.0,
+  "shoes": [
+   "sandal",
+   "#8a5a2b"
+  ],
+  "hat": "turban",
+  "hold": "axe"
+ },
+ "elder": {
+  "robe": "#5a3516",
+  "top": "#5a3516",
+  "sleeve": 1.0,
+  "shoes": [
+   "sandal",
+   "#8a5a2b"
+  ],
+  "hat": "turban",
+  "face": "mustache",
+  "hold": "staff"
+ },
+ "pyjama": {
+  "top": "#4a76ad",
+  "sleeve": 1.0,
+  "trim": "#dbe6f4",
+  "stars": "#e9eff8",
+  "star_n": 12,
+  "pants": "#4a76ad",
+  "shoes": [
+   "bare"
+  ],
+  "hair": "#3a2820",
+  "hair_len": 0.3,
+  "skin": "#f0912b",
+  "skin_shade": "#d97c1e"
+ }
 }

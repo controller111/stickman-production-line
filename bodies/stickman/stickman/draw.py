@@ -67,15 +67,38 @@ HIPS_F = [(.054, .066), (.066, .020), (.064, -.022), (.054, -.032)]
 TORSO_S = ([(.020, .328), (.046, .292), (.056, .23), (.046, .16), (.046, .08), (.050, .062)], [(-.040, .062), (-.036, .09), (-.044, .16), (-.055, .24), (-.046, .298), (-.014, .328)])
 HIPS_S = ([(.051, .064), (.054, .02), (.042, -.028)], [(-.030, -.034), (-.056, .000), (-.050, .045), (-.040, .064)])
 
-def torso_points(O, part_, grow=1.0, extra=0.0):
+def torso_local(O, part_, grow=1.0, extra=0.0):
     if O['view'] == 'side':
         f, b = TORSO_S if part_ == 'top' else HIPS_S
-        pts = [(x*grow+extra*np.sign(x), y) for x, y in f+b]
-    else:
-        h = TORSO_F if part_ == 'top' else HIPS_F
-        right = [(x*grow+(extra if x else 0), y) for x, y in h]
-        pts = right+[(-x, y) for x, y in right[::-1]]
-    return place(pts, O['pelvis'], O['torso'])
+        return [(x*grow+extra*np.sign(x), y) for x, y in f+b]
+    h = TORSO_F if part_ == 'top' else HIPS_F
+    right = [(x*grow+(extra if x else 0), y) for x, y in h]
+    return right+[(-x, y) for x, y in right[::-1]]
+
+def torso_points(O, part_, grow=1.0, extra=0.0):
+    return place(torso_local(O, part_, grow, extra), O['pelvis'], O['torso'])
+
+def star_shape(cx, cy, r, rot=0.0, inner=0.44):
+    a = np.linspace(-math.pi/2+rot, 3*math.pi/2+rot, 11)[:-1]
+    rr = np.where(np.arange(10) % 2 == 0, r, r*inner)
+    return np.stack([cx+np.cos(a)*rr, cy+np.sin(a)*rr], 1)
+
+def inside(poly, p):
+    cnt = (np.asarray(poly, float)*1000).astype(np.float32).reshape(-1, 1, 2)
+    return cv2.pointPolygonTest(cnt, (float(p[0])*1000, float(p[1])*1000), False) >= 0
+
+def scatter_stars(c, to_screen, polys, col, n=26, seed=5, r=0.017):
+    """small stars scattered inside the garment polygons, in the polygon's own frame"""
+    rng = np.random.default_rng(seed)
+    pts = np.vstack([np.asarray(p, float) for p in polys])
+    x0, y0 = pts.min(0); x1, y1 = pts.max(0)
+    placed = tries = 0
+    while placed < n and tries < n*60:
+        tries += 1
+        p = (rng.uniform(x0, x1), rng.uniform(y0, y1))
+        if any(inside(poly, p) for poly in polys):
+            c.poly(to_screen(star_shape(p[0], p[1], r*rng.uniform(.72, 1.2), rng.uniform(0, 1.3))), col, 0)
+            placed += 1
 
 def shoe(c, O, t, style, col):
     ang = O['foot_'+t]; a = O['ankle_'+t]
@@ -109,6 +132,8 @@ def arm(c, O, t, f, hold=True):
         if f.get('stripes'):
             for u in (.2, .4, .6, .8): c.poly(ribbon(part(seg, u-.045, u+.045), w-OL*1.5, w-OL*1.5), rgb(f['stripes']), 0)
         if f.get('trim'): c.poly(ribbon(part(seg, .86, .96), w*1.1, w*1.1), rgb(f['trim']), 0)
+        if f.get('stars'):
+            scatter_stars(c, lambda p: p, [ribbon(seg, w*.92, w*.92)], rgb(f['stars']), n=4, seed=11+int(w*1000), r=0.012)
     else: c.ball(path[0], W_ARM*.62, rgb(f['top']), 0)
     ang = O.get('hand_'+t)
     if ang is None:
@@ -138,7 +163,10 @@ def bottoms(c, O, f):
     if not col: c.poly(torso_points(O, 'hips', 1.03), rgb(f['top'])); return
     segs = [part(limb(O['hip_'+t], O['knee_'+t], O['ankle_'+t]), 0, .93 if f.get('pants') else .40) for t in 'ab']
     w0, w1 = (W_LEG*2.7, W_LEG*1.9) if f.get('pants') else (W_LEG*2.8, W_LEG*2.9)
-    union(c, [torso_points(O, 'hips', 1.03)]+[ribbon(g, w0, w1) for g in segs], rgb(col))
+    shapes = [torso_points(O, 'hips', 1.03)]+[ribbon(g, w0, w1) for g in segs]
+    union(c, shapes, rgb(col))
+    if f.get('stars'):
+        scatter_stars(c, lambda p: p, [ribbon(g, w0*.9, w1*.9) for g in segs], rgb(f['stars']), n=10, seed=23, r=0.014)
     for g in segs:
         if f.get('trim'): c.poly(ribbon(part(g, .84, .95), w1-OL*1.5, w1-OL*1.5), rgb(f['trim']), 0)
 
@@ -170,7 +198,10 @@ def body_clothes(c, O, f):
     if f.get('robe'):
         long_garment(c, O, rgb(f['robe']), .90, .034); return
     bottoms(c, O, f)
-    c.poly(torso_points(O, 'top', grow), top)
+    tloc = torso_local(O, 'top', grow)
+    c.poly(place(tloc, O['pelvis'], O['torso']), top)
+    if f.get('stars'):
+        scatter_stars(c, up, [tloc], rgb(f['stars']), n=f.get('star_n', 24), seed=f.get('star_seed', 5))
     if f.get('stripes'):
         for y in (.11, .16, .21, .26):
             w = .046+(y-.11)*.09
@@ -238,6 +269,28 @@ def head_item(c, O, f, mouth, neck_top):
     Mx[:, 2] -= (x0, y0); wp = cv2.warpAffine(pre, Mx, (int(x1-x0), int(y1-y0)), flags=cv2.INTER_LINEAR)
     roi = c.a[y0:y1, x0:x1]; roi[:] = np.clip(wp[..., :3]+roi*(1-wp[..., 3:4]/255.0), 0, 255).astype(np.uint8)
 
+def long_hair(c, O, f, chin, front=False):
+    """The mass that hangs past the chin. It has to be drawn outside the head layer:
+    the layer ends at the chin, and this hair falls behind the shoulders."""
+    if not f.get('hair'): return
+    col = rgb(f['hair']); L = f.get('hair_len', .30); side = O['view'] == 'side'
+    q = lambda pts: place(smooth(pts, 2), chin, O['head'])
+    if front:
+        # a lock falling over the near shoulder, in front of the body
+        if side:
+            c.poly(q([(-.020, -.02), (.030, -.05), (.020, -L*.55), (-.030, -L*.62)]), col)
+        return
+    if side:
+        c.poly(q([(-.030, -.01), (-.120, -.02), (-.150, -.10), (-.170, -L*.55),
+                  (-.150, -L), (-.100, -L-.035), (-.055, -L+.02), (-.020, -L-.02), (-.020, -.10)]), col)
+        for u in (.35, .62, .85):
+            c.line(q([(-.05, -.06), (-.10-u*.02, -.2-u*.3), (-.12, -u*L)]), dk(col, .78), .004)
+    else:
+        for sgn in (-1, 1):
+            c.poly(q([(sgn*.020, .16), (sgn*.100, .12), (sgn*.118, -.02), (sgn*.126, -L*.6),
+                      (sgn*.110, -L), (sgn*.070, -L-.03), (sgn*.030, -L+.02), (sgn*.018, -.10)]), col)
+
+
 def headwear(c, O, f, chin):
     view = O['view']; side = view == 'side'
     q = lambda p: place(p, chin, O['head'])
@@ -304,7 +357,12 @@ def headwear(c, O, f, chin):
 
 def character(img, O, outfit='base', origin=(960, 960), hpx=720, mouth='closed', props=None, sockets=None):
     """draw the character on an RGB uint8 image (already supersampled by the caller if wanted)"""
+    global SKIN, SHADE
     c = Canvas(img, np.array(origin, float), hpx); f = OUTFITS[outfit] if isinstance(outfit, str) else outfit
+    if f.get('skin'):
+        SKIN = rgb(f['skin']); SHADE = rgb(f.get('skin_shade', f['skin']))
+    else:
+        SKIN = tuple(SPEC['skin']['color']); SHADE = tuple(SPEC['skin']['shade'])
     view = O['view']
     up = P.rot(O['torso']) @ np.array([0.0, 1.0]); collar = O['pelvis']+up*P.NECK_UP
     chin = collar+P.rot(O['head']) @ np.array([0.0, SPEC['chin_above_neck']])
@@ -325,12 +383,14 @@ def character(img, O, outfit='base', origin=(960, 960), hpx=720, mouth='closed',
         legs_cloth(c, O, t, f); shoe(c, O, t, f['shoes'][0], rgb(f['shoes'][1]) if len(f['shoes']) > 1 else SKIN)
     c.tube([collar-up*.012, chin+(chin-collar)*.9], W_NECK, SKIN)
     body_clothes(c, O, f)
+    long_hair(c, O, f, chin)
     backpack(c, O, f, 'front')
     if view == 'side': arm(c, O, 'a', f)
     else:
         arm(c, O, 'a', f); arm(c, O, 'b', f)
     if view == 'back': cape(c, O, f)
     head_item(c, O, f, mouth, chin)
+    long_hair(c, O, f, chin, front=True)
     headwear(c, O, f, chin)
     attach('front')
     return img
