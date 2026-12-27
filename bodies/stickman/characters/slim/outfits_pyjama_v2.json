@@ -1,5 +1,5 @@
 {
- "_comment": "her pyjama: the engine's winter cut recoloured blue with white stars; kept out of outfits.json so no engine file is edited",
+ "_comment": "her pyjama: the engine's winter cut recoloured blue with white stars; kept out of outfits.json so no engine file is edited. No hair key: the engine's long-hair pass is what drew the stray strand the user saw; her hair is drawn in the head layer instead (characters/slim/head_svg).",
  "top": "#4a76ad",
  "sleeve": 1.0,
  "trim": "#dbe6f4",
@@ -10,7 +10,5 @@
   "bare"
  ],
  "skin": "#f0912b",
- "skin_shade": "#d97c1e",
- "hair": "#3a2820",
- "hair_len": 0.16
+ "skin_shade": "#d97c1e"
 }

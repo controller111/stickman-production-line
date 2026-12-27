@@ -1,5 +1,5 @@
 {
- "_comment": "keys = [frame, value, interp]. Cross-legged on the floor, side view, hip fixed 40-80. v2: the pelvis sits low (0.0675*K = 0.075 H), both feet are tucked UNDER the hips near the floor (foot_x 0.000 near / 0.030 far, foot_angle 0 so the ankle stays at 0.053 H), so the IK folds each leg flat: thigh forward and slightly down to the knee at x 0.144, shin back under the thigh to the ankle. v1 put the feet BEHIND the hips at hip height, which the IK solved into a kneel/crouch (knees 0.08 above the hip, ankles behind).",
+ "_comment": "keys = [frame, value, interp]. Cross-legged on the floor, side view, hip fixed 40-80. v3: pelvis low (0.0675), ankle tucked just behind the hip (foot_x -0.012 near / -0.016 far) and 10 deg of foot angle, so the IK folds the leg with the knee FORWARD of the hip and slightly ABOVE it (knee 0.117,0.115 vs hip -0.022,0.075), shin dropping back under the thigh, toes peeking out in front. v2's foot_x -0.02 put the knee below the hip and read as a crouch on the knees. Arms: hands rest in the lap (wrist ~0.07,0.11), not on the knees.",
  "name": "sit_floor_v2",
  "views": [
   "side"
@@ -49,12 +49,12 @@
      ],
      [
       40,
-      -4.0,
+      -8.0,
       "smooth"
      ],
      [
       80,
-      -4.0,
+      -8.0,
       "smooth"
      ],
      [
@@ -88,12 +88,12 @@
      ],
      [
       40,
-      -2.0,
+      -3.0,
       "smooth"
      ],
      [
       80,
-      -2.0,
+      -3.0,
       "smooth"
      ],
      [
@@ -200,22 +200,22 @@
      ],
      [
       26,
-      0.0,
+      -0.02,
       "smooth"
      ],
      [
       40,
-      -0.02,
+      -0.012,
       "smooth"
      ],
      [
       80,
-      -0.02,
+      -0.012,
       "smooth"
      ],
      [
       94,
-      0.0,
+      -0.02,
       "smooth"
      ],
      [
@@ -239,22 +239,22 @@
      ],
      [
       26,
-      -0.01,
+      -0.02,
       "smooth"
      ],
      [
       40,
-      -0.012,
+      -0.016,
       "smooth"
      ],
      [
       80,
-      -0.012,
+      -0.016,
       "smooth"
      ],
      [
       94,
-      -0.01,
+      -0.02,
       "smooth"
      ],
      [
@@ -317,22 +317,22 @@
      ],
      [
       26,
-      0.0,
+      6,
       "smooth"
      ],
      [
       40,
-      0.0,
+      10,
       "smooth"
      ],
      [
       80,
-      0.0,
+      10,
       "smooth"
      ],
      [
       94,
-      0.0,
+      6,
       "smooth"
      ],
      [
@@ -356,17 +356,17 @@
      ],
      [
       26,
-      5.3,
+      4.0,
       "smooth"
      ],
      [
       40,
-      -22.0,
+      -20.0,
       "smooth"
      ],
      [
       80,
-      -22.0,
+      -20.0,
       "smooth"
      ],
      [
@@ -395,22 +395,22 @@
      ],
      [
       26,
-      62.08,
+      55.0,
       "smooth"
      ],
      [
       40,
-      95.0,
+      80.0,
       "smooth"
      ],
      [
       80,
-      95.0,
+      80.0,
       "smooth"
      ],
      [
       94,
-      66.04,
+      60.0,
       "smooth"
      ],
      [
@@ -473,22 +473,22 @@
      ],
      [
       26,
-      8.0,
+      30.0,
       "smooth"
      ],
      [
       40,
-      100.0,
+      84.0,
       "smooth"
      ],
      [
       80,
-      100.0,
+      84.0,
       "smooth"
      ],
      [
       94,
-      8.0,
+      30.0,
       "smooth"
      ],
      [
