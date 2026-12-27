@@ -36,7 +36,7 @@ BASE_REV = '06eeb86'            # the head layers as they were before any wig we
 FRONT = dict(mode='face', dx=0.0, dy=0.0)
 # side: scale off the head box; the wig's front edge lands just past the face front,
 # and its top sits above the skull by a fraction of the head height
-SIDE = dict(scale=1.30, front_over=0.0, drop=0.60)
+SIDE = dict(scale=1.30, front_over=0.0, drop=0.45)
 if os.environ.get('QANAA_SIDE'):                     # "scale,drop" for trying a placement
     _sc, _dr = [float(v) for v in os.environ['QANAA_SIDE'].split(',')]
     SIDE = dict(scale=_sc, front_over=0.0, drop=_dr)
