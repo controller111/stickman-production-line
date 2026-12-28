@@ -19,13 +19,14 @@ FPS, OW, OH = 24, 1280, 720
 PW, PH = 2048, 1152
 AMP, DRIFT = 0.07, 0.05
 INK = (26, 20, 16)
-MOUTH_DARK = (92, 44, 37)
-MOUTH_MID = (128, 62, 52)
+MOUTH_DARK = (54, 33, 26)      # his own dark mouth family: no pink, no red
+MOUTH_DEEP = (34, 22, 18)
 
 # per-plate mouth patch: polygon to clear, centre, width, max height
 PATCH = {
-    15: dict(clear=[(893, 536), (990, 552), (974, 596), (895, 600)], c=(934, 566), w=50, h=26),
-    3:  dict(clear=[(896, 540), (948, 548), (944, 596), (906, 594)], c=(925, 566), w=42, h=24),
+    # h is the mouth's own height; doubled from the first pass so the opening reads at film scale
+    15: dict(clear=[(884, 522), (1000, 540), (982, 606), (886, 610)], c=(934, 566), w=54, h=52),
+    3:  dict(clear=[(886, 526), (958, 536), (952, 606), (896, 604)], c=(925, 566), w=46, h=46),
 }
 
 
@@ -84,12 +85,13 @@ def mouth_layer(w, h, open_amt):
     if open_amt < 0.06:
         d.line([(cx - w * 0.42 * S, cy), (cx + w * 0.42 * S, cy - 0.06 * h * S)], fill=INK + (255,), width=lw)
     else:
-        top = cy - h * (0.10 + 0.22 * open_amt) * S
-        bot = cy + h * (0.18 + 0.52 * open_amt) * S
-        half = w * (0.34 + 0.12 * open_amt) * S
+        top = cy - h * (0.06 + 0.30 * open_amt) * S
+        bot = cy + h * (0.14 + 0.62 * open_amt) * S
+        half = w * (0.32 + 0.16 * open_amt) * S
         d.chord([cx - half, top, cx + half, bot], 0, 180, fill=MOUTH_DARK + (255,), outline=INK + (255,), width=lw)
-        d.chord([cx - half * 0.72, bot - (bot - top) * 0.45, cx + half * 0.72, bot - (bot - top) * 0.06],
-                0, 180, fill=MOUTH_MID + (255,))
+        # a deeper upper interior only: no lighter tone, nothing that can read as tongue
+        d.chord([cx - half * 0.80, top + (bot - top) * 0.06, cx + half * 0.80, top + (bot - top) * 0.52],
+                0, 180, fill=MOUTH_DEEP + (255,))
     return im.resize((int(w * 2), int(h * 3)), Image.LANCZOS)
 
 
@@ -107,10 +109,20 @@ def main():
 
     p = PATCH[plate]
     base = Image.open(os.path.join(PL, '%02d.webp' % plate)).convert('RGB')
-    skin = np.asarray(base)[int(p['c'][1]) - 40, int(p['c'][0]) + 90]
-    skin = tuple(int(x) for x in skin)
-    cleared = base.copy()
-    ImageDraw.Draw(cleared).polygon(p['clear'], fill=skin)
+    # clear his drawn wedge with the cheek's own skin, taken from a ring round the patch, and feather
+    # only the last couple of pixels: a blurred copy of the plate bled his drawn mouth out as a shadow
+    arr = np.asarray(base).astype(int)
+    ring = Image.new('L', base.size, 0)
+    ImageDraw.Draw(ring).polygon(p['clear'], fill=255)
+    ring = np.asarray(ring.filter(ImageFilter.MaxFilter(21)))
+    hole = np.asarray(Image.new('L', base.size, 0).point(lambda v: v))
+    m0 = np.asarray(Image.new('L', base.size, 0))
+    pm = Image.new('L', base.size, 0); ImageDraw.Draw(pm).polygon(p['clear'], fill=255)
+    pm = np.asarray(pm)
+    band = (ring > 0) & (pm == 0) & (arr.max(2) > 120)
+    skin = tuple(int(v) for v in np.median(arr[band], axis=0)) if band.any() else (232, 224, 218)
+    mask = Image.fromarray(pm).filter(ImageFilter.GaussianBlur(2))
+    cleared = Image.composite(Image.new('RGB', base.size, skin), base, mask)
 
     ff = '/opt/instinct/media/bin/ffmpeg'
     proc = subprocess.Popen([ff, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',

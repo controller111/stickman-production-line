@@ -69,7 +69,9 @@ def ear_layer(view, hair=None):
     W, H, HX, HY, hw, hh = Q.canvas(view)
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     boxes = list(Q.EARS[view])
-    if not boxes or view == 'side':
+    if not boxes or view in ('side', 'back'):
+        # his side view has no tab; in his own back-view drawings (plate 19) the hair covers the ears,
+        # and a thin tab on top of the back mass read as an orange stick floating at the hair edge
         return out
     base = np.asarray(Q.base_layer(view).convert('RGBA'))
     cx, cy = int(HX + hw / 2), int(HY + hh / 2)
@@ -80,10 +82,13 @@ def ear_layer(view, hair=None):
     if view == 'back' and hair is not None:
         # the back is hair all over: his tabs stand outside the hair mass, not on the face edge
         hb = hair.getbbox()
-        xl, xr = hb[0], hb[2]
         y0 = hb[1] + 0.42 * (hb[3] - hb[1])
+        # the edge at the tab's own height, not the widest point of the whole mass, so it stays attached
+        band = np.asarray(hair)[int(y0):int(y0 + th), :, 3] > 40
+        cols = np.nonzero(band.any(0))[0]
+        xl, xr = int(cols.min()), int(cols.max()) + 1
         for side in (-1, 1):
-            x0 = xl - tw if side < 0 else xr
+            x0 = xl - tw + 5 if side < 0 else xr - 5
             d.rectangle([x0, y0, x0 + tw, y0 + th], fill=fill, outline=ink,
                         width=max(2, int(round(0.012 * hw))))
         return out
