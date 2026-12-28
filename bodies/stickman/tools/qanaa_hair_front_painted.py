@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""His painted front hair, with the head box and the two ears taken out by colour.
+
+front.png is a cut of the head region: his painted hair, plus a white box frame with a dark edge,
+plus the outline of both ears. Dropping the cut threw his painting away and left flat fills, so the
+cut stays and only the parts that are not hair come off:
+
+  - light neutral pixels (min channel > 140, spread < 30) - the box's white frame, which is drawn at
+    full alpha and sits around the hair
+  - neutral dark pixels (max < 140, spread < 18) - the box's edge and the ear outlines. His hair is
+    never neutral: its browns run r-g 40+, g-b 25+ at every shade, so the spread test cannot reach it
+  - anything left that is not one of the two largest components: the box corners and specks. The two
+    largest are the hair mass and the long lock that hangs from its lower left, and both are his.
+
+    python tools/qanaa_hair_front_painted.py -> films/qanaa/assets/wig_ref/front_painted.png
+"""
+import os
+import numpy as np, cv2
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SRC = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref', 'front.png')
+DST = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref', 'front_painted.png')
+
+
+def main():
+    a = np.array(Image.open(SRC).convert('RGBA')).copy()
+    rgb = a[..., :3].astype(int)
+    mx, mn = rgb.max(2), rgb.min(2)
+    light = (mn > 140) & ((mx - mn) < 30)
+    neutral_dark = (mx < 140) & ((mx - mn) < 18)
+    al = np.where(light | neutral_dark, 0, a[..., 3]).astype(np.uint8)
+    al = np.where(al >= 110, 255, 0).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((al > 0).astype(np.uint8), 8)
+    order = np.argsort(st[1:, 4])[::-1]
+    keep = [1 + int(order[0]), 1 + int(order[1])]
+    al = np.where(np.isin(lab, keep), 255, 0).astype(np.uint8)
+    a[..., 3] = al
+    out = Image.fromarray(a).crop(Image.fromarray(al).getbbox())
+    out.save(DST)
+    print('removed light %d, neutral dark %d, kept components %s'
+          % (int(light.sum()), int(neutral_dark.sum()), [(int(st[i, 4]), tuple(int(v) for v in st[i, :4])) for i in keep]))
+    print('wrote', DST, out.size, 'opaque', int((np.array(out)[..., 3] > 0).sum()))
+
+
+if __name__ == '__main__':
+    main()
