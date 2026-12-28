@@ -20,7 +20,7 @@ OUT = os.path.join(Q.ROOT, 'out', 'qanaa')
 FPS = 24
 Q.SS = 1                    # render straight at 1280x720
 Q.OW, Q.OH = 1280, 720
-T_STAND0, T_WALK0, T_WALK1, T_END = 0.0, 2.2, 11.9, 14.8
+T_STAND0, T_WALK0, T_WALK1, T_END = 0.0, 2.2, 10.2, 15.0
 X0 = 1210.0
 GROUND = Q.GROUND
 
@@ -65,7 +65,7 @@ def main():
         Q.stamp(bg, img, a, x, GROUND)
         fr = bg if bg.shape[1] == Q.OW else cv2.resize(bg, (Q.OW, Q.OH), interpolation=cv2.INTER_AREA)
         p.stdin.write(fr.tobytes())
-        for tag, tt in (('start', 0.9), ('quarter', 4.2), ('mid', 7.4), ('end', 14.3)):
+        for tag, tt in (('start', 0.9), ('quarter', 4.2), ('mid', 7.0), ('end', 14.6)):
             if abs(t - tt) < 0.5 / FPS:
                 frames[tag] = fr[:, :, ::-1].copy()
     p.stdin.close(); p.wait()
