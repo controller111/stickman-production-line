@@ -1,14 +1,17 @@
 # heads/square/girl
 
-Her head, built the same way as `heads/square/spiky/`: the bare square head from
-`heads/square/head_3views-8f8a55d6.png`, her long brown hair traced from the character sheet she
-sent, and the ten expressions.
+Her head, built the same way as `heads/square/spiky/`.
 
-- `front.png` `side.png` `back.png` — head with hair, no expression.
-- `front.json` `side.json` `back.json` — `{"neck":[x,y]}`, the neck point in that canvas.
-- `00_neutral` `01_happy` `02_surprised` `03_sad` `04_angry` `05_silly` `06_laughing` `07_sleepy`
-  `08_crying` `09_worried` — the ten expressions, front only.
-- Rebuild with `bodies/stickman/tools/qanaa_girl_head.py`.
+- The head, brows, black oval eyes, nose and neutral mouth are the sheet's own:
+  `heads/square/head_3views-8f8a55d6.png` (front `(51,93)-(411,377)`, side `(513,77)-(882,394)`,
+  back `(990,93)-(1350,377)`).
+- The hair is hand-drawn as smooth spline shapes off the character sheet she sent
+  (`bodies/stickman/films/qanaa/assets/character_sheet.jpg`): parted, fringe swept to one side, face
+  open from just above the brows down, the mass falling past the chin onto the shoulders, ears clear.
+- `front.png`, `side.png`, `back.png` carry the neutral face. `front.json` / `side.json` /
+  `back.json` are `{"neck":[x,y]}` in canvas pixels.
+- `00_neutral` .. `09_worried` are the ten expressions on the front head: the mouth changes, and the
+  eyes change for surprised (wide), angry, silly (wink), laughing (happy shut), sleepy (closed) and
+  crying (squeezed + tears).
 
-Eye: a solid black oval (no white, no pupil, no separate brow). Sleep is a closed arc, sad a
-slanted line. Mouths are the expression-sheet shapes restyled to the sheet's line weight.
+Rebuild with `bodies/stickman/tools/qanaa_girl_head.py`.
