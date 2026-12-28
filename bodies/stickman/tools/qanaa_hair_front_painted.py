@@ -36,9 +36,23 @@ def main():
     order = np.argsort(st[1:, 4])[::-1]
     keep = [1 + int(order[0]), 1 + int(order[1])]
     al = np.where(np.isin(lab, keep), 255, 0).astype(np.uint8)
+
+    # The head-region cut still carries his head's outline and both ear outlines: thin 1-2 px strokes
+    # that touch the hair mass, so they survived the colour key and the component filter. Mounted on
+    # the head they draw a second outline beside the head's own, with a sliver of orange between them.
+    # They are strokes, not painting: a 3x3 opening takes 1-2 px structures out and leaves the painted
+    # body and the strands, which are 3 px and wider. Applied to the mass only; the lock keeps every
+    # pixel it has.
+    mass = keep[0]
+    before = int(((lab == mass) & (al > 0)).sum())
+    body = ((lab == mass) & (al > 0)).astype(np.uint8)
+    opened = cv2.morphologyEx(body, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    al = np.where((lab == mass) & (opened == 0), 0, al).astype(np.uint8)
+    hem = before - int(((lab == mass) & (al > 0)).sum())
     a[..., 3] = al
     out = Image.fromarray(a).crop(Image.fromarray(al).getbbox())
     out.save(DST)
+    print('thin stroke px removed from the mass', hem)
     print('removed light %d, neutral dark %d, kept components %s'
           % (int(light.sum()), int(neutral_dark.sum()), [(int(st[i, 4]), tuple(int(v) for v in st[i, :4])) for i in keep]))
     print('wrote', DST, out.size, 'opaque', int((np.array(out)[..., 3] > 0).sum()))
