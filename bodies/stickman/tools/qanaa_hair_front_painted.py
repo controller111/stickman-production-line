@@ -22,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref', 'front.png')
 REACH = 3.5      # px: how far from the painted body a pixel may sit and still be hair
+MIN_COMPONENT = 1000   # px: below this a structure is a leftover dash, not one of his two paintings
 DST = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref', 'front_painted.png')
 
 
@@ -36,6 +37,7 @@ def main():
     n, lab, st, _ = cv2.connectedComponentsWithStats((al > 0).astype(np.uint8), 8)
     order = np.argsort(st[1:, 4])[::-1]
     keep = [1 + int(order[0]), 1 + int(order[1])]
+    mass = keep[0]                     # the hair mass: the only structure the stroke pass touches
     al = np.where(np.isin(lab, keep), 255, 0).astype(np.uint8)
 
     # The head-region cut still carries his head's outline and both ear outlines: thin 1-2 px strokes
@@ -47,17 +49,28 @@ def main():
     # The strokes are thin and the hair is thick, so thickness decides. Distance to the nearest
     # transparent pixel is half the local ink thickness: the painted body reads 2.5 px and more, his
     # head outline and the ear outlines read 1 to 2. Keep the thick body, then keep every pixel
-    # within REACH px of it - that holds the body exactly as painted and holds the strands, which are
-    # attached to it, while the strokes stand 10 to 40 px clear of it and go.
+    # within REACH px of it - that holds the body exactly as painted, while the strokes, which run
+    # down both sides of the head away from it, go. Applied to the hair mass only: the long lock is a
+    # separate structure with a clean edge of his own and keeps every pixel it has.
     thick = (cv2.distanceTransform((al > 0).astype(np.uint8), cv2.DIST_L2, 5) >= 2.5).astype(np.uint8)
     reach = cv2.distanceTransform(1 - thick, cv2.DIST_L2, 5)
     before = int((al > 0).sum())
-    al = np.where((al > 0) & (reach <= REACH), al, 0).astype(np.uint8)
+    al = np.where((lab == mass) & (al > 0) & (reach > REACH), 0, al).astype(np.uint8)
+
+    # Where the strokes touched the hair they held on by a 1 px bridge, and the pass above cuts the
+    # bridge: what is left of them are dashes of 50 to 130 px standing beside the head, which read as
+    # a broken second outline on the ear and the jaw. His painted structures are three orders of
+    # magnitude bigger - the mass is 68,000 px and the lock 11,700 - so a size floor takes the dashes
+    # and leaves every painted pixel of both.
+    n2, lab2, st2, _ = cv2.connectedComponentsWithStats((al > 0).astype(np.uint8), 8)
+    big = [i for i in range(1, n2) if st2[i][4] >= MIN_COMPONENT]
+    al = np.where(np.isin(lab2, big), al, 0).astype(np.uint8)
     hem = before - int((al > 0).sum())
     a[..., 3] = al
     out = Image.fromarray(a).crop(Image.fromarray(al).getbbox())
     out.save(DST)
     print('px outside the hair silhouette removed', hem)
+    print('opaque px left', int((np.array(out)[..., 3] > 0).sum()), 'cut', out.size)
     print('removed light %d, neutral dark %d, kept components %s'
           % (int(light.sum()), int(neutral_dark.sum()), [(int(st[i, 4]), tuple(int(v) for v in st[i, :4])) for i in keep]))
     print('wrote', DST, out.size, 'opaque', int((np.array(out)[..., 3] > 0).sum()))
