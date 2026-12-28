@@ -26,6 +26,8 @@ ROOT = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(ROOT))
 SHEET = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'girl_head_3views.jpg')
 HEADS = os.path.join(REPO, 'heads', 'square')
+WIG = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_cut')
+WIG_SCALE = 335.0 / 163.0   # our front face width over his, so his wig keeps his proportions
 SS = 4
 
 HEAD = {'front': (260, 436, 596, 777), 'side': (818, 430, 1197, 787), 'back': (1420, 427, 1754, 769)}
@@ -52,8 +54,8 @@ MOUTH_X = {'front': 0.47, 'side': 0.86}
 def canvas(view):
     x0, y0, x1, y1 = HEAD[view]
     hw, hh = x1 - x0, y1 - y0
-    W, H = int(round(2.0 * hw)), int(round(2.2 * hh))
-    return W, H, int(round(0.22 * W)), int(round(0.10 * H)), hw, hh
+    W, H = int(round(2.6 * hw)), int(round(2.6 * hh))
+    return W, H, int(round((W - hw) / 2.0)), int(round(0.62 * hh)), hw, hh
 
 
 def _alpha(rgb):
@@ -132,7 +134,7 @@ HAIR_SHAPE = {
         ],
     },
     'side': {
-        'outer': [(0.9500, 0.4200), (0.9400, 0.1200), (0.8000, 0.0200), (0.5500, -0.0200), (0.2500, -0.1000), (0.0000, -0.1400), (-0.2500, -0.1000), (-0.4500, 0.0500), (-0.5500, 0.3000), (-0.5600, 0.7000), (-0.5400, 1.0000), (-0.5000, 1.1800), (-0.3800, 1.2800), (-0.2600, 1.2200), (-0.1400, 1.3000), (-0.0200, 1.2200), (0.1000, 1.2900), (0.2200, 1.2100), (0.3200, 1.2600), (0.4200, 1.1400), (0.4400, 0.8000), (0.4600, 0.5500), (0.5000, 0.4400)],
+        'outer': [(0.9500, 0.4200), (0.9400, 0.1200), (0.8000, 0.0200), (0.5500, -0.0200), (0.2500, -0.1000), (0.0000, -0.1400), (-0.2500, -0.1000), (-0.4500, 0.0500), (-0.5500, 0.2800), (-0.5700, 0.5500), (-0.5500, 0.8000), (-0.4200, 0.9800), (-0.2400, 1.0800), (-0.3400, 1.1800), (-0.5000, 1.2600), (-0.5800, 1.3400), (-0.5200, 1.5000), (-0.4000, 1.4400), (-0.3000, 1.5400), (-0.1800, 1.4700), (-0.0500, 1.5500), (0.0800, 1.4800), (0.1800, 1.5300), (0.2600, 1.4400), (0.3000, 1.2000), (0.3800, 1.0000), (0.4400, 0.7800), (0.4600, 0.5500), (0.5000, 0.4400)],
         'holes': [
         ],
     },
@@ -212,6 +214,8 @@ STRANDS = {
 
 
 def hair_layer(kind, view):
+    if kind == 'long':
+        return hair_cut_layer(view)
     W, H, HX, HY, hw, hh = canvas(view)
     size = (W * SS, H * SS)
     cv = Image.new('RGBA', size, (0, 0, 0, 0))
@@ -263,6 +267,66 @@ def hair_layer(kind, view):
     st.putalpha(Image.fromarray(sa.astype(np.uint8)))
     cv.alpha_composite(st)
     return cv.resize((W, H), Image.LANCZOS)
+
+
+
+def _face_box(im):
+    """her face inside a layer: the skin blob with the widest single-row run (ear tabs excluded)"""
+    a = np.array(im.convert('RGBA')).astype(int)
+    m = ((a[..., 3] > 128) & (np.abs(a[..., 0] - SKIN[0]) < 45)
+         & (np.abs(a[..., 1] - SKIN[1]) < 50) & (np.abs(a[..., 2] - SKIN[2]) < 70)).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    best, pick, run = 0, 0, 0
+    for i in range(1, n):
+        if st[i, 4] < 400:
+            continue
+        x, y, w, h, _a = st[i]
+        r = 0
+        for yy in range(y, y + h):
+            cur = 0
+            for v in m[yy, x:x + w]:
+                cur = cur + 1 if v else 0
+                r = max(r, cur)
+        if r > best:
+            best, pick, run = r, i, r
+    x, y, w, h, _a = st[pick]
+    return {'x0': int(x), 'y0': int(y), 'x1': int(x + w - 1), 'y1': int(y + h - 1),
+            'w': int(run), 'h': int(h)}
+
+
+def hair_cut_layer(view):
+    """the long wig cut out of Mohamed's own turnaround sheet, scaled to our head and anchored
+    on her face. One scale for all three views, taken from the front face width, so his wig is
+    exactly as long and as wide as he drew it relative to the head."""
+    W, H, HX, HY, hw, hh = canvas(view)
+    meas = json.load(open(os.path.join(WIG, 'measure.json')))
+    cut = Image.open(os.path.join(WIG, view + '.png')).convert('RGBA')
+    s = WIG_SCALE
+    m = meas[view]
+    sy = s
+    bx0, by0 = m['bbox'][0], m['bbox'][1]      # the cut is stored bbox-relative
+    if view == 'back':
+        ax = (HX + hw / 2.0) - cut.width / 2.0 * s
+        ay = HY - (meas['front']['hair_above_face_top']) * s
+    else:
+        f = m['face']
+        ours = _face_box(base_layer(view))
+        hx = ((f[0] + f[2]) / 2.0 if view == 'front' else f[2]) - bx0
+        hy = f[1] - by0
+        ox = (ours['x0'] + ours['x1']) / 2.0 if view == 'front' else ours['x1']
+        ax = ox - hx * s
+        # her face is a little taller than his in proportion: stretch the wig vertically by the
+        # face-height ratio so his length below the chin and his fringe both land where he drew them
+        sy = ours['h'] / float(m['face_h'])
+        ay = ours['y0'] - hy * sy
+    w = max(1, int(round(cut.width * s)))
+    h = max(1, int(round(cut.height * (sy if view != 'back' else s))))
+    big = cut.resize((w, h), Image.LANCZOS)
+    a = np.array(big)
+    a[..., 3] = np.clip((a[..., 3].astype(np.float32) - 60.0) / 150.0, 0, 1) * 255.0
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    out.alpha_composite(Image.fromarray(a), (int(round(ax)), int(round(ay))))
+    return out
 
 
 def eyes_layer(kind, view):
@@ -388,7 +452,8 @@ def main():
     # the two presets, built only from the layers
     for name, cfg in PRESET.items():
         for view in ('front', 'side', 'back'):
-            ls = [base_layer(view), hair_layer(cfg['hair'], view), ears_layer(view)]
+            ls = ([base_layer(view), ears_layer(view), hair_layer(cfg['hair'], view)]
+                  if view != 'front' else [base_layer(view), hair_layer(cfg['hair'], view), ears_layer(view)])
             if view != 'back':
                 ls.append(eyes_layer(cfg['eyes'], view))
                 if cfg['brows']:

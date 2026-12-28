@@ -1,0 +1,64 @@
+{
+ "front": {
+  "bbox": [
+   226,
+   222,
+   460,
+   550
+  ],
+  "w": 235,
+  "h": 329,
+  "face": [
+   262,
+   303,
+   424,
+   456
+  ],
+  "face_w": 163,
+  "face_h": 154,
+  "hair_vs_face_w": 1.442,
+  "hair_below_chin": 94,
+  "hair_below_chin_in_face_h": 0.61,
+  "hair_above_face_top": 81,
+  "eye": [
+   329.4,
+   323.1
+  ]
+ },
+ "side": {
+  "bbox": [
+   900,
+   213,
+   1168,
+   579
+  ],
+  "w": 269,
+  "h": 367,
+  "face": [
+   1049,
+   283,
+   1155,
+   458
+  ],
+  "face_w": 105,
+  "face_h": 176,
+  "hair_vs_face_w": 2.562,
+  "hair_below_chin": 121,
+  "hair_below_chin_in_face_h": 0.688,
+  "hair_above_face_top": 70,
+  "eye": [
+   1114.9,
+   317.6
+  ]
+ },
+ "back": {
+  "bbox": [
+   1592,
+   220,
+   1827,
+   595
+  ],
+  "w": 236,
+  "h": 376
+ }
+}
