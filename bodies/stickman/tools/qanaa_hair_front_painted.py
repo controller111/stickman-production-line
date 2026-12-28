@@ -21,6 +21,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref', 'front.png')
+REACH = 3.5      # px: how far from the painted body a pixel may sit and still be hair
 DST = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref', 'front_painted.png')
 
 
@@ -43,16 +44,20 @@ def main():
     # They are strokes, not painting: a 3x3 opening takes 1-2 px structures out and leaves the painted
     # body and the strands, which are 3 px and wider. Applied to the mass only; the lock keeps every
     # pixel it has.
-    mass = keep[0]
-    before = int(((lab == mass) & (al > 0)).sum())
-    body = ((lab == mass) & (al > 0)).astype(np.uint8)
-    opened = cv2.morphologyEx(body, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    al = np.where((lab == mass) & (opened == 0), 0, al).astype(np.uint8)
-    hem = before - int(((lab == mass) & (al > 0)).sum())
+    # The strokes are thin and the hair is thick, so thickness decides. Distance to the nearest
+    # transparent pixel is half the local ink thickness: the painted body reads 2.5 px and more, his
+    # head outline and the ear outlines read 1 to 2. Keep the thick body, then keep every pixel
+    # within REACH px of it - that holds the body exactly as painted and holds the strands, which are
+    # attached to it, while the strokes stand 10 to 40 px clear of it and go.
+    thick = (cv2.distanceTransform((al > 0).astype(np.uint8), cv2.DIST_L2, 5) >= 2.5).astype(np.uint8)
+    reach = cv2.distanceTransform(1 - thick, cv2.DIST_L2, 5)
+    before = int((al > 0).sum())
+    al = np.where((al > 0) & (reach <= REACH), al, 0).astype(np.uint8)
+    hem = before - int((al > 0).sum())
     a[..., 3] = al
     out = Image.fromarray(a).crop(Image.fromarray(al).getbbox())
     out.save(DST)
-    print('thin stroke px removed from the mass', hem)
+    print('px outside the hair silhouette removed', hem)
     print('removed light %d, neutral dark %d, kept components %s'
           % (int(light.sum()), int(neutral_dark.sum()), [(int(st[i, 4]), tuple(int(v) for v in st[i, :4])) for i in keep]))
     print('wrote', DST, out.size, 'opaque', int((np.array(out)[..., 3] > 0).sum()))
