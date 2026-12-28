@@ -95,6 +95,19 @@ def base_layer(view):
     rgba = _alpha(sub)
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     out.paste(Image.fromarray(rgba), (HX, HY), Image.fromarray(rgba))
+    if view == 'side':
+        # Main's call: the side ear cannot be seated on the hair edge cleanly, so the side view drops
+        # it. His ear is drawn into the side face cut, so it is erased here: the dark ear outline is
+        # filled with skin, leaving a clean slab for the wig edge to sit on. The front view keeps it.
+        arr = np.array(out)
+        dark = ((arr[..., :3].max(2) < 90) & (arr[..., 3] > 100)).astype(np.uint8)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(dark, connectivity=8)
+        for i in range(1, n):
+            x, y, w_, h_, area = st[i]
+            if 0.20 * hh < h_ < 0.55 * hh and w_ < 0.35 * hw and (x + w_ / 2.0) < HX + 0.55 * hw and y > HY + 0.25 * hh:
+                arr[y:y + h_, x:x + w_][dark[y:y + h_, x:x + w_] > 0] = SKIN + (255,)
+                print('  side ear erased at', x, y, w_, h_)
+        out = Image.fromarray(arr)
     return out
 
 
@@ -104,15 +117,10 @@ def ears_layer(view):
     W, H, HX, HY, hw, hh = canvas(view)
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     boxes = list(EARS[view])
-    if view == 'side' and boxes:
-        # his side view: the ear sits at the hair's front edge, half hidden by it, at eye level
-        wig = np.array(hair_cut_layer('side'))
-        ey = int(round(HY + EYES['girl']['y'] * hh))
-        row = np.where(wig[max(0, ey - 6):ey + 6, :, 3].max(axis=0) > 100)[0]
-        if len(row):
-            ex, ey0, ew, eh = boxes[0]
-            boxes[0] = (int(round(row.max() - 0.45 * ew + x0 - HX)), ey0, ew, eh)
-            boxes[0] = (boxes[0][0], int(round(ey - eh / 2.0 + y0 - HY)), ew, eh)
+    if view == 'side':
+        # Main's call: the side ear cannot be seated on the hair edge cleanly (it read as a tan
+        # rectangle floating on the wig), so the side view drops the ear. The front view keeps it.
+        return out
     for (ex, ey, ew, eh) in boxes:
         sub = a[ey:ey + eh, ex:ex + ew].copy()
         rgba = _alpha(sub)
