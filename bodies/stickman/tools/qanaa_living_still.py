@@ -38,9 +38,11 @@ AMP = 0.07                                   # same camera amplitude as qanaa_fi
 INK = (26, 20, 16)
 MOUTH_DARK = (54, 33, 26)
 MOUTH_DEEP = (34, 22, 18)
+# c is the centre of the mouth HE drew on that plate, and mw/oh are the size of it: the animated
+# mouth is never smaller than his, so the shot cannot jump against the static plates beside it
 PATCH = {
-    15: dict(clear=[(884, 522), (1000, 540), (982, 606), (886, 610)], c=(934, 566), w=54, h=52),
-    3:  dict(clear=[(886, 526), (958, 536), (952, 606), (896, 604)], c=(925, 566), w=46, h=46),
+    15: dict(clear=[(884, 522), (1000, 540), (982, 606), (886, 610)], c=(934, 575), mw=100, oh=72),
+    3:  dict(clear=[(886, 526), (958, 536), (952, 606), (896, 604)], c=(926, 573), mw=70, oh=70),
 }
 
 
@@ -183,27 +185,33 @@ def envelope(t0, t1):
     return out
 
 
-def mouth_layer(w, h, open_amt, closed='line'):
+def mouth_layer(mw, oh, open_amt, closed='oval'):
+    """His mouth weight: as wide as the mouth he drew on that plate at every point of the envelope,
+    a small closed oval at rest, and the only thing that changes across the envelope is height."""
     S = 4
-    im = Image.new('RGBA', (int(w * 2 * S), int(h * 3 * S)), (0, 0, 0, 0))
+    rest_h = 18.0 * mw / 70.0
+    W = int(round(mw * 1.7 * S))
+    H = int(round(max(oh, rest_h) * 2.6 * S))
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    cx, cy = im.size[0] / 2.0, im.size[1] / 2.0
+    cx, cy = W / 2.0, H / 2.0
     lw = max(2, int(round(3.4 * S)))
+    half = mw / 2.0 * S
     if open_amt < 0.06:
+        hh = rest_h / 2.0 * S
         if closed == 'oval':
-            # resting: his own closed mouth, a small dark oval, not a ruled line across the face
-            d.ellipse([cx - w * 0.37 * S, cy - 0.13 * h * S, cx + w * 0.37 * S, cy + 0.15 * h * S],
-                      fill=MOUTH_DARK + (255,), outline=INK + (255,), width=lw)
+            d.ellipse([cx - half, cy - hh, cx + half, cy + hh], fill=MOUTH_DARK + (255,),
+                      outline=INK + (255,), width=lw)
         else:
-            d.line([(cx - w * 0.42 * S, cy), (cx + w * 0.42 * S, cy - 0.06 * h * S)], fill=INK + (255,), width=lw)
+            d.line([(cx - half, cy), (cx + half, cy)], fill=INK + (255,), width=lw)
     else:
-        top = cy - h * (0.06 + 0.30 * open_amt) * S
-        bot = cy + h * (0.14 + 0.62 * open_amt) * S
-        half = w * (0.32 + 0.16 * open_amt) * S
-        d.chord([cx - half, top, cx + half, bot], 0, 180, fill=MOUTH_DARK + (255,), outline=INK + (255,), width=lw)
+        hgt = (rest_h + (oh - rest_h) * open_amt) * S
+        top, bot = cy - hgt / 2.0, cy + hgt / 2.0
+        d.chord([cx - half, top, cx + half, bot], 0, 180, fill=MOUTH_DARK + (255,),
+                outline=INK + (255,), width=lw)
         d.chord([cx - half * 0.80, top + (bot - top) * 0.06, cx + half * 0.80, top + (bot - top) * 0.52],
                 0, 180, fill=MOUTH_DEEP + (255,))
-    return im.resize((int(w * 2), int(h * 3)), Image.LANCZOS)
+    return im.resize((int(W / S), int(H / S)), Image.LANCZOS)
 
 
 def clear_mouth(img, plate):
@@ -260,7 +268,7 @@ def main():
     ap.add_argument('--box', default=None)        # x0,y0,x1,y1 for region mode
     ap.add_argument('--feather', type=float, default=60.0)
     ap.add_argument('--mouth', action='store_true')
-    ap.add_argument('--closed-oval', dest='closed_oval', action='store_true')
+    ap.add_argument('--closed-line', dest='closed_line', action='store_true')
     ap.add_argument('--name', default=None)
     ap.add_argument('--still', action='store_true')
     ap.add_argument('--no-audio', action='store_true')
@@ -299,14 +307,17 @@ def main():
 
     def frame(i):
         scale, theta, dy = transform(i / max(1, nf - 1), a.amp)
-        lay = warp(layer, pivot, scale, theta, dy, pin) if i else layer
+        lay = layer
         if env is not None:
-            ml = mouth_layer(PATCH[a.plate]['w'], PATCH[a.plate]['h'], float(env[min(i, len(env) - 1)]),
-                             'oval' if a.closed_oval else 'line')
+            # the mouth is part of his face, so it is drawn on before the warp and moves with it
+            ml = mouth_layer(PATCH[a.plate]['mw'], PATCH[a.plate]['oh'], float(env[min(i, len(env) - 1)]),
+                             'line' if a.closed_line else 'oval')
             px = int(PATCH[a.plate]['c'][0] - ml.size[0] / 2.0)
             py = int(PATCH[a.plate]['c'][1] - ml.size[1] / 2.0)
-            lay = lay.copy()
+            lay = layer.copy()
             lay.alpha_composite(ml, (px, py))
+        if i:
+            lay = warp(lay, pivot, scale, theta, dy, pin)
         base = bg.convert('RGBA').copy()
         base.alpha_composite(lay)
         box_c = crop_for(i / max(1, nf - 1), a.move, a.cx, a.cy)
