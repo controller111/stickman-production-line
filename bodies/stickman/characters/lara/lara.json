@@ -1,0 +1,20 @@
+{
+  "name": "Lara",
+  "name_ar": "لارا",
+  "role": "البنت، بطلة «قناة مش موجودة»",
+  "body": "bodies/stickman",
+  "body_spec": "bodies/stickman/characters/slim/spec.json",
+  "head_base": {
+    "front": "bodies/stickman/films/qanaa/assets/adopted_head/front_head.png",
+    "side": "bodies/stickman/films/qanaa/assets/adopted_head/side_head.png",
+    "back": "bodies/stickman/films/qanaa/assets/adopted_head/back_head.png"
+  },
+  "face_slots": "bodies/stickman/characters/slim/head/face_slots.json",
+  "wig": {
+    "front": "bodies/stickman/films/qanaa/assets/wig_ref/front.png",
+    "side": "bodies/stickman/films/qanaa/assets/wig_ref/hair_side_clean.png",
+    "back": "bodies/stickman/films/qanaa/assets/wig_ref/back.png",
+    "placement": "bodies/stickman/tools/qanaa_hair.py"
+  },
+  "outfit_file": "bodies/stickman/characters/slim/outfits_pyjama_v2.json"
+}
