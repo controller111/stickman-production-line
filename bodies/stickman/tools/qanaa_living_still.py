@@ -183,14 +183,19 @@ def envelope(t0, t1):
     return out
 
 
-def mouth_layer(w, h, open_amt):
+def mouth_layer(w, h, open_amt, closed='line'):
     S = 4
     im = Image.new('RGBA', (int(w * 2 * S), int(h * 3 * S)), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     cx, cy = im.size[0] / 2.0, im.size[1] / 2.0
     lw = max(2, int(round(3.4 * S)))
     if open_amt < 0.06:
-        d.line([(cx - w * 0.42 * S, cy), (cx + w * 0.42 * S, cy - 0.06 * h * S)], fill=INK + (255,), width=lw)
+        if closed == 'oval':
+            # resting: his own closed mouth, a small dark oval, not a ruled line across the face
+            d.ellipse([cx - w * 0.37 * S, cy - 0.13 * h * S, cx + w * 0.37 * S, cy + 0.15 * h * S],
+                      fill=MOUTH_DARK + (255,), outline=INK + (255,), width=lw)
+        else:
+            d.line([(cx - w * 0.42 * S, cy), (cx + w * 0.42 * S, cy - 0.06 * h * S)], fill=INK + (255,), width=lw)
     else:
         top = cy - h * (0.06 + 0.30 * open_amt) * S
         bot = cy + h * (0.14 + 0.62 * open_amt) * S
@@ -255,6 +260,7 @@ def main():
     ap.add_argument('--box', default=None)        # x0,y0,x1,y1 for region mode
     ap.add_argument('--feather', type=float, default=60.0)
     ap.add_argument('--mouth', action='store_true')
+    ap.add_argument('--closed-oval', dest='closed_oval', action='store_true')
     ap.add_argument('--name', default=None)
     ap.add_argument('--still', action='store_true')
     ap.add_argument('--no-audio', action='store_true')
@@ -295,7 +301,8 @@ def main():
         scale, theta, dy = transform(i / max(1, nf - 1), a.amp)
         lay = warp(layer, pivot, scale, theta, dy, pin) if i else layer
         if env is not None:
-            ml = mouth_layer(PATCH[a.plate]['w'], PATCH[a.plate]['h'], float(env[min(i, len(env) - 1)]))
+            ml = mouth_layer(PATCH[a.plate]['w'], PATCH[a.plate]['h'], float(env[min(i, len(env) - 1)]),
+                             'oval' if a.closed_oval else 'line')
             px = int(PATCH[a.plate]['c'][0] - ml.size[0] / 2.0)
             py = int(PATCH[a.plate]['c'][1] - ml.size[1] / 2.0)
             lay = lay.copy()
