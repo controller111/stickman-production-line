@@ -2,7 +2,7 @@
 """The girl's wig, rebuilt to his 10:29 reference: three views, compared beside his sheet.
 
 Front and side stay his vector paths (scaled to his proportions, the side tail cut to his hang).
-The back view is cut from his own raster reference, because his vector back path has no ponytail:
+All three views are his own vector paths. His back path does carry the small ponytail:
 the back hair is one flat shape on white, so it is segmented out of his drawing and used as-is,
 shading and parting included, nothing invented.
 
@@ -23,7 +23,7 @@ DST = os.path.join(ROOT, 'characters', 'slim', 'head_girl')
 THIRDS = {'front': (0, 683), 'side': (683, 1366), 'back': (1366, 2048)}
 HIS_FACE_BACK = (1606, 190, 1850, 523)
 EAR_K = 0.72          # his ears are small tabs; our ear layer is drawn bigger
-TAIL_K = 0.80         # side tail hang: ours 0.94 face-heights, his 0.75
+TAIL_K = 0.75         # side tail hang below the chin, in face-heights, as his sheet has it
 REF_FACE_W = 276.0
 
 
@@ -57,16 +57,44 @@ def raster_back_layer():
     return Image.fromarray(rgba[by0:by1, bx0:bx1], 'RGBA')
 
 
-def ear_layer(view):
-    """our ear layer, scaled to his small tabs about the head centre"""
-    e = Q.ears_layer(view).convert('RGBA')
+def ear_layer(view, hair=None):
+    """his ear tabs, solid, at the size and place Main approved (0.72).
+
+    The tabs used to be cut straight out of the head sheet, whose background is grey and whose
+    tab is drawn as an outline with a thin fill. At 0.72 that came out as a hollow rectangle with
+    a grey edge, which is the grey rectangle and the grey seam at the ear line. Same box, same
+    0.72, but drawn solid in his skin and his line instead of cropped.
+    """
+    from PIL import ImageDraw
     W, H, HX, HY, hw, hh = Q.canvas(view)
-    cx, cy = HX + hw / 2.0, HY + hh / 2.0
-    out = Image.new('RGBA', e.size, (0, 0, 0, 0))
-    sm = e.resize((max(1, int(e.width * EAR_K)), max(1, int(e.height * EAR_K))), Image.LANCZOS)
-    ox = int(round(cx - (cx - 0) * EAR_K))
-    oy = int(round(cy - (cy - 0) * EAR_K))
-    out.alpha_composite(sm, (ox, oy))
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    boxes = list(Q.EARS[view])
+    if not boxes or view == 'side':
+        return out
+    base = np.asarray(Q.base_layer(view).convert('RGBA'))
+    cx, cy = int(HX + hw / 2), int(HY + hh / 2)
+    fill = tuple(int(v) for v in base[cy, cx][:3]) + (255,)
+    ink = (28, 18, 12, 255)
+    d = ImageDraw.Draw(out)
+    tw, th = boxes[0][2] * EAR_K, boxes[0][3] * EAR_K
+    if view == 'back' and hair is not None:
+        # the back is hair all over: his tabs stand outside the hair mass, not on the face edge
+        hb = hair.getbbox()
+        xl, xr = hb[0], hb[2]
+        y0 = hb[1] + 0.42 * (hb[3] - hb[1])
+        for side in (-1, 1):
+            x0 = xl - tw if side < 0 else xr
+            d.rectangle([x0, y0, x0 + tw, y0 + th], fill=fill, outline=ink,
+                        width=max(2, int(round(0.012 * hw))))
+        return out
+    y0 = HY + 0.30 * hh
+    # his tabs stand proud of the face edge, not inside it, so the outer edge is what is anchored.
+    # The side view shows one ear, at the back of the head.
+    sides = () if view == 'side' else (-1, 1)
+    for side in sides:
+        x0 = HX - tw if side < 0 else HX + hw
+        d.rectangle([x0, y0, x0 + tw, y0 + th], fill=fill, outline=ink,
+                    width=max(2, int(round(0.012 * hw))))
     return out
 
 
@@ -81,26 +109,22 @@ def mask_to_hair(base, hair):
 
 
 def head(view):
-    base = Q.base_layer(view)
+    """his vector wig on all three views: same paths, same fit, only the hang cut on the side"""
+    hair = Q.hair_cut_layer(view)
+    if view == 'side':
+        hair = clip_tail(view, hair)
     if view == 'back':
-        # his back view is hair all over: the skin block behind it only ever showed its corners
-        # and its outline as an orange rim round the hair, so it is left out and the ears go on top
-        hair = back_layer_placed(view)
-        return Q.compose([hair, ear_layer(view)])
-    else:
-        hair = Q.hair_cut_layer(view)
-        if view == 'side':
-            hair = clip_tail(view, hair)
-    layers = [base, hair, ear_layer(view)]
-    if view != 'back':
-        layers += [Q.eyes_layer('girl', view), Q.mouth_layer('neutral', view)]
+        # his back view is hair all over, so the skin block only ever showed its corners
+        return Q.compose([hair, ear_layer(view, hair)])
+    layers = [Q.base_layer(view), hair, ear_layer(view),
+              Q.eyes_layer('girl', view), Q.mouth_layer('neutral', view)]
     return Q.compose(layers)
 
 
 def clip_tail(view, layer):
     """cut the side tail's hang to his 0.75 face-heights below the chin"""
     fb = Q._face_box(Q.base_layer(view))
-    limit = fb['y1'] + TAIL_K * fb['h'] * (0.75 / 0.94)
+    limit = fb['y1'] + TAIL_K * fb['h']
     a = np.array(layer)
     yy = np.arange(a.shape[0])[:, None] * np.ones((1, a.shape[1]))
     a[yy > limit, 3] = 0
@@ -194,7 +218,10 @@ def main():
         d = ImageDraw.Draw(row)
         hm, om = measure(his), measure(o)
         d.text((10, 6), '%s  HIS: hair/face %.2f above %.2f below %.2f' % ((view,) + hm), fill=(0, 0, 0))
-        d.text((his.width + 70, 6), 'OURS: %.2f above %.2f below %.2f' % om, fill=(0, 0, 0))
+        if om is None:
+            d.text((his.width + 70, 6), 'OURS: no face in this view', fill=(0, 0, 0))
+        else:
+            d.text((his.width + 70, 6), 'OURS: %.2f above %.2f below %.2f' % om, fill=(0, 0, 0))
         d.line([(0, HEAD - 4), (row.width, HEAD - 4)], fill=(190, 190, 190))
         d.text((10, HEAD + 4), 'his', fill=(150, 0, 0))
         d.text((his.width + 70, HEAD + 4), 'ours', fill=(0, 80, 150))

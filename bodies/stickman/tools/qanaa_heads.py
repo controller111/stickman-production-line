@@ -321,7 +321,7 @@ def _face_box(im):
 
 
 WIG_SVG = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_svg')
-CORRECT = {'front': (0.84, 1.0, 0.0), 'side': (0.95, 0.92, 0.10)}
+CORRECT = {'front': (0.707, 1.0, 0.035), 'side': (0.95, 0.92, 0.10)}
 HIS_FACE = {'front': (246.4, 300.8, 420.8, 460.8), 'side': (995.2, 281.6, 1160.0, 457.6)}
 
 
