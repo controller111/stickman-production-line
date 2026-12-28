@@ -33,6 +33,7 @@ EARS = {'front': [(24, 223, 18, 67), (429, 223, 18, 67)], 'side': [], 'back': [(
 MOUTH_BOX = (186, 348, 100, 30)
 
 SKIN = (240, 160, 16)
+FACE_W_FRONT = 163.0
 HAIR = (64, 32, 16)
 INK = (22, 16, 12)
 TEAR = (120, 180, 230)
@@ -87,6 +88,11 @@ def head_layer(view, erase_mouth=False):
         win = rgba[max(0, wy0):wy1, max(0, wx0):wx1]
         light = (win[..., :3].min(2) > 185) & (win[..., 3] > 0)
         win[light, 3] = 0
+    keep = np.zeros(rgba.shape[:2], bool)
+    keep[max(0, y0 - cy0 - 4):y1 - cy0 + 4, max(0, x0 - cx0 - 4):x1 - cx0 + 4] = True
+    for (ex, ey, ew, eh) in EARS[view]:
+        keep[max(0, ey - cy0 - 4):ey + eh - cy0 + 4, max(0, ex - cx0 - 4):ex + ew - cx0 + 4] = True
+    rgba[~keep, 3] = 0                                          # nothing but the head and the ears
     box = (x0 - cx0, y0 - cy0, x1 - cx0, y1 - cy0)              # face box in layer coords
     return rgba, box
 
@@ -105,44 +111,95 @@ def _spline(pts, n=16):
     return np.array(out)
 
 
-# hair control points, as fractions of the face box: x 0..1 across the head, y 0..1 down it.
-# 'behind' is drawn first and the head goes on top of it, so the whole face stays visible; 'front' is
-# the fringe lock drawn over the head. Shape follows the character sheet: parted on the left, the
-# fringe swept across the right of the forehead, the mass falling past the chin onto the shoulders.
-HAIR_PTS = {
-    'front': dict(
-        # the mass hugs the skull at the top and only flares below the jaw; the bottom edge between the
-        # two locks runs behind the chin (y 0.96-0.98) so no hair shows under the mouth
-        behind=[[(-0.10, -0.06), (0.20, -0.13), (0.50, -0.15), (0.80, -0.13), (1.10, -0.06),
-                 (1.14, 0.20), (1.16, 0.55), (1.22, 0.90), (1.28, 1.24), (1.30, 1.55), (1.26, 1.86), (1.16, 1.90), (1.08, 1.62), (1.06, 1.24), (1.02, 1.28), (1.00, 1.06), (0.98, 0.98), (0.60, 0.96), (0.20, 0.97), (0.02, 0.98),
-                 (0.02, 1.10), (-0.02, 1.30), (-0.06, 1.62), (-0.14, 1.90), (-0.26, 1.86), (-0.32, 1.55), (-0.30, 1.16),
-                 (-0.24, 0.80), (-0.18, 0.45), (-0.12, 0.15)]],
-        front=[[(0.32, -0.12), (0.62, -0.17), (0.90, -0.08), (1.08, 0.02), (1.10, 0.10), (1.00, 0.06),
-                (0.86, 0.12), (0.68, 0.10), (0.50, 0.06), (0.34, 0.00)]],
-    ),
-    'side': dict(
-        behind=[[(-0.18, -0.06), (0.06, -0.16), (0.34, -0.18), (0.50, -0.04), (0.54, 0.24),
-                 (0.48, 0.64), (0.42, 1.02), (0.34, 1.40), (0.20, 1.72), (0.04, 1.80), (-0.12, 1.70),
-                 (-0.22, 1.38), (-0.26, 0.86), (-0.26, 0.30)]],
-        front=[[(0.36, -0.12), (0.62, -0.18), (0.86, -0.08), (0.98, 0.04), (1.00, 0.16), (0.88, 0.18),
-                (0.66, 0.08), (0.44, 0.00), (0.34, -0.04)]],
-    ),
-    'back': dict(
-        behind=[[(-0.10, -0.06), (0.14, -0.16), (0.50, -0.20), (0.86, -0.16), (1.10, -0.06),
-                 (1.16, 0.26), (1.20, 0.80), (1.22, 1.28), (1.14, 1.66), (1.02, 1.78), (0.88, 1.70),
-                 (0.74, 1.80), (0.56, 1.70), (0.40, 1.80), (0.22, 1.70), (0.08, 1.78), (-0.06, 1.60),
-                 (-0.12, 1.26), (-0.16, 0.80), (-0.16, 0.26)]],
-        front=[],
-    ),
+CHAR = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'character_sheet.jpg')
+HAIR_HI = (98, 58, 32)
+
+
+def _closed_spline(pts, n=10):
+    P = np.array(pts, float)
+    P = np.vstack([P[-1], P, P[0], P[1]])
+    out = []
+    for i in range(len(P) - 3):
+        p0, p1, p2, p3 = P[i], P[i + 1], P[i + 2], P[i + 3]
+        for t in np.linspace(0, 1, n, endpoint=False):
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    return np.array(out)
+
+
+def _open_spline(pts, n=20):
+    P = np.array(pts, float)
+    P = np.vstack([P[0], P, P[-1]])
+    out = []
+    for i in range(len(P) - 3):
+        p0, p1, p2, p3 = P[i], P[i + 1], P[i + 2], P[i + 3]
+        for t in np.linspace(0, 1, n, endpoint=False):
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    return np.array(out)
+
+
+# Her hair as ONE closed path per view, in face-box fractions (x 0..1 across the head, y 0..1 down it):
+# up the face opening, out along the fringe, then down the outside and back under the chin. The mass is
+# wider than the head and widest at the shoulders, the hem has soft tips, and the whole silhouette is
+# run through a closed spline so every edge is a curve.
+HAIR_RING = {
+    'front': [
+        (0.00, 0.99), (0.00, 0.60), (0.01, 0.24),                       # up the left side of the face
+        (0.28, 0.07), (0.60, 0.02), (0.88, 0.10), (1.00, 0.22),         # the fringe, swept to the right
+        (1.00, 0.60), (1.00, 0.99), (1.10, 1.00),                       # down the right side of the face
+        (1.22, 1.10), (1.32, 1.34), (1.30, 1.58), (1.19, 1.64),         # right shoulder, hem tip
+        (1.14, 1.34), (1.09, 0.82), (1.07, 0.32),                       # back up the outside right
+        (0.82, -0.13), (0.50, -0.19), (0.19, -0.15),                    # over the crown
+        (-0.09, 0.30), (-0.12, 0.82), (-0.17, 1.34),                    # down the outside left
+        (-0.27, 1.64), (-0.36, 1.52), (-0.31, 1.20), (-0.19, 1.03),
+        (-0.10, 1.00),                                                  # left shoulder, hem tip
+    ],
+    'side': [
+        (0.55, 0.99), (0.55, 0.60), (0.56, 0.24),                       # up the front of the face opening
+        (0.72, 0.10), (0.88, 0.06), (0.97, 0.18),                       # the fringe, swept forward
+        (1.00, 0.55), (1.00, 0.99), (1.10, 1.01),                       # down the face edge
+        (1.22, 1.12), (1.30, 1.34), (1.24, 1.56), (1.12, 1.60),         # the lock in front of the shoulder
+        (1.08, 1.30), (1.05, 0.80), (1.02, 0.30),                       # back up the front outside
+        (0.85, -0.12), (0.55, -0.22), (0.25, -0.18),                    # over the crown
+        (-0.05, 0.20), (-0.10, 0.80), (-0.14, 1.35),                    # down the back of the head
+        (-0.20, 1.70), (-0.08, 1.86), (0.04, 1.74), (0.06, 1.40),       # the tail, then up behind the neck
+        (0.10, 1.05),
+    ],
+    'back': [
+        (0.50, -0.22), (0.84, -0.14), (1.06, 0.18), (1.12, 0.70),       # crown to the right side
+        (1.14, 1.24), (1.10, 1.66), (1.02, 1.86), (0.90, 1.74),         # right side down to the hem
+        (0.82, 1.90), (0.70, 1.74), (0.58, 1.88), (0.46, 1.74),         # wavy hem
+        (0.34, 1.90), (0.22, 1.74), (0.10, 1.84), (0.00, 1.62),
+        (-0.10, 1.20), (-0.12, 0.70), (-0.06, 0.18), (0.18, -0.14),
+    ],
 }
 
 
-def _hair_mask(size, polys, SS):
-    m = Image.new('L', size, 0)
-    d = ImageDraw.Draw(m)
-    for poly in polys:
-        d.polygon([(x * SS, y * SS) for (x, y) in poly], fill=255)
-    return m
+def hair_polys(view):
+    """the hair as smooth closed paths in face-box fractions; a ring on the front and side, solid on the back"""
+    return [_closed_spline(p, 10) for p in [HAIR_RING[view]]]
+
+
+# strand lines inside the mass, in face-box fractions, drawn a shade lighter so it reads as hair
+STRANDS = {
+    'front': [[(0.16, 0.10), (0.10, 0.45), (0.06, 0.85), (0.02, 1.30)],
+              [(0.30, 0.02), (0.22, 0.40), (0.18, 0.90), (0.14, 1.45)],
+              [(0.72, 0.02), (0.80, 0.40), (0.86, 0.90), (0.90, 1.45)],
+              [(0.88, 0.10), (0.94, 0.50), (0.98, 0.95), (1.00, 1.40)],
+              [(0.44, -0.12), (0.40, 0.02), (0.38, 0.10)]],
+    'side': [[(-0.02, 0.10), (-0.08, 0.50), (-0.10, 1.00), (-0.10, 1.50)],
+             [(0.10, 0.02), (0.04, 0.40), (0.02, 0.90), (0.02, 1.40)],
+             [(0.24, 0.06), (0.20, 0.44), (0.18, 0.94), (0.18, 1.40)],
+             [(0.40, 0.02), (0.34, 0.20), (0.30, 0.40)]],
+    'back': [[(0.14, 0.10), (0.08, 0.50), (0.04, 1.00), (0.02, 1.50)],
+             [(0.30, 0.02), (0.24, 0.44), (0.20, 0.96), (0.18, 1.50)],
+             [(0.50, -0.04), (0.48, 0.40), (0.46, 0.96), (0.44, 1.56)],
+             [(0.68, 0.02), (0.72, 0.44), (0.74, 0.96), (0.76, 1.50)],
+             [(0.86, 0.10), (0.92, 0.50), (0.94, 1.00), (0.94, 1.44)]],
+}
 
 
 def _paint_hair(cv, mask, lw, outline=True):
@@ -163,30 +220,61 @@ def build(view, erase_mouth=False):
     head, face = head_layer(view, erase_mouth)
     hx0, hy0, hx1, hy1 = face
     hw, hh = hx1 - hx0, hy1 - hy0
-    pts = HAIR_PTS[view]
-    back = [[(hx0 + x * hw, hy0 + y * hh) for (x, y) in _spline(p)] for p in pts['behind']]
-    front = [[(hx0 + x * hw, hy0 + y * hh) for (x, y) in _spline(p)] for p in pts['front']]
-    xs = [0.0, float(head.shape[1])] + [p[0] for poly in back + front for p in poly]
-    ys = [0.0, float(head.shape[0])] + [p[1] for poly in back + front for p in poly]
+    polys = [[(hx0 + x * hw, hy0 + y * hh) for (x, y) in p] for p in hair_polys(view)]
+    xs = [0.0, float(head.shape[1])] + [p[0] for poly in polys for p in poly]
+    ys = [0.0, float(head.shape[0])] + [p[1] for poly in polys for p in poly]
     pad = 12
-    ox, oy = -min(xs) + pad, -min(ys) + pad
+    ox = -min(xs) + pad; oy = -min(ys) + pad
     W = int(round(max(xs) - min(xs) + 2 * pad)); H = int(round(max(ys) - min(ys) + 2 * pad))
     size = (W * SS, H * SS)
     cv = Image.new('RGBA', size, (0, 0, 0, 0))
-    lw = max(4, int(round(LW * hw * SS)))
-    if back:
-        cv = _paint_hair(cv, _hair_mask(size, [[(x + ox, y + oy) for (x, y) in p] for p in back], SS), lw)
     him = Image.fromarray(head).resize((head.shape[1] * SS, head.shape[0] * SS), Image.LANCZOS)
     cv.paste(him, (int(ox * SS), int(oy * SS)), him)
-    if front:
-        fm = _hair_mask(size, [[(x + ox, y + oy) for (x, y) in p] for p in front], SS)
-        fa = np.array(fm)                                       # the fringe may not reach past the forehead
-        lim = int((hy0 + 0.30 * hh + oy) * SS)
-        if lim < fa.shape[0]:
-            fa[lim:] = 0
-        cv = _paint_hair(cv, Image.fromarray(fa), lw, outline=False)
     box = (hx0 + ox, hy0 + oy, hx1 + ox, hy1 + oy)
+    if view == 'side':
+        _side_face(cv, box, SS)
+    m = Image.new('L', size, 0)
+    d = ImageDraw.Draw(m)
+    for poly in polys:
+        d.polygon([((x + ox) * SS, (y + oy) * SS) for (x, y) in poly], fill=255)
+    lw = max(4, int(round(LW * hw * SS)))
+    cv = _paint_hair(cv, m, lw)
+    # strand lines, clipped to the hair mass
+    st = Image.new('RGBA', size, (0, 0, 0, 0))
+    ds = ImageDraw.Draw(st)
+    sw = max(2, int(round(0.007 * hw * SS)))
+    for pts in STRANDS[view]:
+        q = _open_spline([(hx0 + x * hw, hy0 + y * hh) for (x, y) in pts], 18)
+        ds.line([((x + ox) * SS, (y + oy) * SS) for (x, y) in q], fill=HAIR_HI + (240,), width=sw, joint='curve')
+    sa = np.array(st)[..., 3].astype(np.float32) * (np.array(m) > 0)
+    st.putalpha(Image.fromarray(sa.astype(np.uint8)))
+    cv.alpha_composite(st)
     return cv, box, (ox, oy), (W, H)
+
+
+def _side_face(cv, box, SS):
+    """the sheet's side view carries its eye at the very top edge; bring it down to the front's height"""
+    hx0, hy0, hx1, hy1 = box
+    hw, hh = hx1 - hx0, hy1 - hy0
+    lw = max(4, int(round(LW * hw * SS)))
+    d = ImageDraw.Draw(cv)
+    for (sx, sy, sw_, sh_) in [(806, 100, 84, 34), (812, 148, 76, 96), (766, 246, 82, 40)]:   # sheet brow, eye, mouth
+        cx = (sx + sw_ / 2.0 - HEAD['side'][0]) + hx0
+        cy = (sy + sh_ / 2.0 - HEAD['side'][1]) + hy0
+        px = cv.getpixel((int(min(cv.size[0] - 1, (hx0 + 0.62 * hw) * SS)),
+                          int(min(cv.size[1] - 1, (hy0 + 0.80 * hh) * SS))))
+        d.ellipse([(cx - sw_ * 0.55) * SS, (cy - sh_ * 0.60) * SS,
+                   (cx + sw_ * 0.55) * SS, (cy + sh_ * 0.60) * SS], fill=tuple(px[:3]) + (255,))
+    cx, cy = hx0 + 0.90 * hw, hy0 + 0.62 * hh
+    ew, eh = 0.068 * hw, 0.110 * hh
+    d.ellipse([(cx - ew / 2) * SS, (cy - eh / 2) * SS, (cx + ew / 2) * SS, (cy + eh / 2) * SS], fill=INK + (255,))
+    bw = 0.10 * hw
+    d.arc([(cx - bw / 2) * SS, (cy - eh * 1.9) * SS, (cx + bw / 2) * SS, (cy - eh * 0.7) * SS],
+          200, 340, fill=INK + (255,), width=lw)
+    mx, my = hx0 + 0.87 * hw, hy0 + 0.87 * hh
+    mw = 0.12 * hw
+    d.arc([(mx - mw / 2) * SS, (my - mw * 0.28) * SS, (mx + mw / 2) * SS, (my + mw * 0.28) * SS],
+          20, 160, fill=INK + (255,), width=lw)
 
 
 def _eye(d, cx, cy, ew, eh, kind, k, lw):
