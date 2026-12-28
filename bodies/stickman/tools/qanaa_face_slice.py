@@ -13,14 +13,19 @@ sheet's own viewBox and rendered from the vector at full resolution, then croppe
 
 Layout: rows 1-3 and 7-8 are front faces, rows 4-6 and 9 are side faces. 20 front, 16 side.
 """
-import json, os, re, subprocess
+import json, os, re, shutil, subprocess
 import numpy as np
 from PIL import Image
 
-SVG = '/downloads/girl_x5f_features_x5f_only_x5f_all-2fd2edf8.svg'
-OUT = '/workspace/qanaa_face/slices'
-WORK = '/workspace/qanaa_face/work'
-MAGICK = '/opt/instinct/media/bin/magick'
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+# his face sheet, committed in the repo; the /downloads copy was where it first arrived
+SVG = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'source', 'face_sheet_features.svg')
+if not os.path.exists(SVG):
+    SVG = '/downloads/girl_x5f_features_x5f_only_x5f_all-2fd2edf8.svg'
+OUT = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'face_sheet', 'slices')
+WORK = os.path.join(ROOT, 'out', 'qanaa', '_face_slice_work')
+MAGICK = shutil.which('magick') or '/opt/instinct/media/bin/magick'
 W, H = 2048, 3456
 PAD = 6
 BANDS = ['brow', 'eyes', 'mouth']
