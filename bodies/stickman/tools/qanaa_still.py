@@ -5,7 +5,7 @@
     python tools/qanaa_still.py --stand --name stand_v1 --plain
 
 Everything goes through the same compositor as the film (qanaa_20s.render_rgba: soft key, night
-tint, TV rim) and the same head layers (tools/qanaa_face.apply). Writes to out/qanaa/<name>.png
+tint, TV rim) and the head layers in characters/slim/head. Writes to out/qanaa/<name>.png
 and prints the measurements the plate is judged on: face box, floor contact, body extent.
 """
 import os, sys, argparse, json
@@ -97,7 +97,9 @@ def main():
     ap.add_argument('--side-by-side', action='store_true')
     ap.add_argument('--legs', action='store_true', help='draw the seated leg mass over the engine legs')
     a = ap.parse_args()
-    if not a.no_face:
+    if not a.no_face and os.environ.get('QF_FACE_SHEET'):
+        # off by default: the head comes from characters/slim/head (the square head cut). The old
+        # expression-sheet layers in characters/slim/head_svg are only used when explicitly asked.
         F.apply()
     if a.stand:
         O = pose.standing('side')
