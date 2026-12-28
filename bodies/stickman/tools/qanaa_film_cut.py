@@ -33,18 +33,21 @@ def ease(t):
     return t * t * (3 - 2 * t)
 
 
-def crop_for(n, t, move):
+def crop_for(n, t, move, cx=0.5, cy=0.5):
     """-> (x0, y0, x1, y1) on the plate, always inside it"""
     u = ease(min(1.0, max(0.0, t)))
-    s = 1.0 + AMP * u if move == 'in' else (1.0 + AMP if move == 'settle' else 1.0 + AMP * 0.6)
+    if move == 'detail':
+        s = 1.45 + 0.04 * u
+    else:
+        s = 1.0 + AMP * u if move == 'in' else (1.0 + AMP if move == 'settle' else 1.0 + AMP * 0.6)
     if move == 'settle':
         s = 1.0 + AMP * (1.0 - u)
     w, h = PW / s, PH / s
-    cx, cy = PW / 2.0, PH / 2.0
+    cx, cy = cx * PW, cy * PH
     if move == 'left':
-        cx = PW / 2.0 + (0.5 - u) * DRIFT * PW
+        cx = cx + (0.5 - u) * DRIFT * PW
     elif move == 'right':
-        cx = PW / 2.0 - (0.5 - u) * DRIFT * PW
+        cx = cx - (0.5 - u) * DRIFT * PW
     x0 = min(max(0.0, cx - w / 2.0), PW - w)
     y0 = min(max(0.0, cy - h / 2.0), PH - h)
     return x0, y0, x0 + w, y0 + h
@@ -70,12 +73,14 @@ def main():
                           '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', OUT],
                          stdin=subprocess.PIPE)
     total = 0
-    for n, dur, move in SHOTS:
+    for sh in SHOTS:
+        n, dur, move = sh[0], sh[1], sh[2]
+        cx, cy = (sh[3], sh[4]) if len(sh) > 4 else (0.5, 0.5)
         im = Image.open(os.path.join(PL, 'reference', '%02d.webp' % n)).convert('RGB')
         nf = int(round(dur * FPS))
         for i in range(nf):
-            box = crop_for(n, i / max(1, nf - 1), move)
-            fr = im.resize((OW, OH), Image.LANCZOS, box=tuple(int(round(v)) for v in box))
+            box = crop_for(n, i / max(1, nf - 1), move, cx, cy)
+            fr = im.resize((OW, OH), Image.BICUBIC, box=tuple(int(round(v)) for v in box))
             p.stdin.write(np.asarray(fr, np.uint8).tobytes())
         total += dur
         print('panel %02d %.1fs %s' % (n, dur, move), flush=True)
