@@ -18,7 +18,13 @@ A = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'adopted_head')
 BARE = os.path.join(A, 'bare')
 WIG = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref')
 OUT = os.path.join(ROOT, 'out', 'qanaa')
-SCALE, OFF = 1.16, {'front': (-75.4, -79.0), 'side': (-124.1, -47.0)}
+# view -> (cut in wig_ref, scale, offset in head px from the head's alpha-box top-left)
+# side y: his figure arrived as -476.4, which lifts the hair a whole head above the skull; read as
+# -47.64 it lands where the old side fit sat (-47.0), which is the anchor he checked against.
+HAIR = {
+    'front': ('front.png', 1.16, (-75.4, -79.0)),
+    'side': ('wig_ref_side_hi.png', 0.5900, (-98.8, -47.64)),
+}
 DRAWN_MOUTH = (0.489, 0.727, 0.544, 0.757)
 W, H, SS, HPX = 900, 1000, 2, 640
 
@@ -63,7 +69,8 @@ def render(view):
     origin = (W * SS / 2, (H - 40) * SS)
     draw.character(img, pose.standing(view), 'base', origin, HPX * SS, 'closed')
     tl, k, hshape = head_place(view, origin, HPX * SS)
-    hair = Image.open(os.path.join(WIG, view + '.png')).convert('RGBA')
+    hair_file, hair_scale, hair_off = HAIR[view]
+    hair = Image.open(os.path.join(WIG, hair_file)).convert('RGBA')
     # his front hair cut carries a second, detached piece - 93 px at (256,329), the little mouth
     # from his reference that came along with the cut. A no-face render keeps only the hair.
     if view == 'front':
@@ -73,10 +80,10 @@ def render(view):
         keep = 1 + int(np.argmax(st[1:, 4]))
         hb[..., 3] = np.where(lab == keep, hb[..., 3], 0)
         hair = Image.fromarray(hb)
-    s = SCALE * k
+    s = hair_scale * k
     hw, hh = int(round(hair.width * s)), int(round(hair.height * s))
     hair = hair.resize((hw, hh), Image.LANCZOS)
-    hx = int(round(tl[0] + OFF[view][0] * k)); hy = int(round(tl[1] + OFF[view][1] * k))
+    hx = int(round(tl[0] + hair_off[0] * k)); hy = int(round(tl[1] + hair_off[1] * k))
     cv = Image.fromarray(img).convert('RGBA')
     cv.alpha_composite(hair, (hx, hy))
     out = np.array(cv.convert('RGB'))
