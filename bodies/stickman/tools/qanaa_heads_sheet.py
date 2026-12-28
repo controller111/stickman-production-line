@@ -6,7 +6,8 @@ python tools/qanaa_heads_sheet.py
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-GIRLDIR = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'heads', 'square', 'girl')
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+GIRLDIR = os.path.join(REPO, 'heads', 'square', 'girl')
 import qanaa_heads as Q
 from PIL import Image, ImageDraw, ImageFont
 F='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
