@@ -1,64 +1,64 @@
 {
  "front": {
   "bbox": [
-   226,
-   222,
-   460,
-   550
+   98,
+   122,
+   284,
+   338
   ],
-  "w": 235,
-  "h": 329,
+  "w": 187,
+  "h": 217,
   "face": [
-   262,
-   303,
-   424,
-   456
+   154,
+   188,
+   263,
+   288
   ],
-  "face_w": 163,
-  "face_h": 154,
-  "hair_vs_face_w": 1.442,
-  "hair_below_chin": 94,
-  "hair_below_chin_in_face_h": 0.61,
-  "hair_above_face_top": 81,
+  "face_w": 110,
+  "face_h": 101,
+  "hair_vs_face_w": 1.7,
+  "hair_below_chin": 50,
+  "hair_below_chin_in_face_h": 0.495,
+  "hair_above_face_top": 66,
   "eye": [
-   329.4,
-   323.1
+   200.0,
+   200.5
   ]
  },
  "side": {
   "bbox": [
-   900,
-   213,
-   1168,
-   579
+   526,
+   128,
+   734,
+   369
   ],
-  "w": 269,
-  "h": 367,
+  "w": 209,
+  "h": 242,
   "face": [
-   1049,
-   283,
-   1155,
-   458
+   622,
+   176,
+   725,
+   286
   ],
-  "face_w": 105,
-  "face_h": 176,
-  "hair_vs_face_w": 2.562,
-  "hair_below_chin": 121,
-  "hair_below_chin_in_face_h": 0.688,
-  "hair_above_face_top": 70,
+  "face_w": 102,
+  "face_h": 111,
+  "hair_vs_face_w": 2.049,
+  "hair_below_chin": 83,
+  "hair_below_chin_in_face_h": 0.748,
+  "hair_above_face_top": 48,
   "eye": [
-   1114.9,
-   317.6
+   645.0,
+   231.9
   ]
  },
  "back": {
   "bbox": [
-   1592,
-   220,
-   1827,
-   595
+   1006,
+   123,
+   1152,
+   321
   ],
-  "w": 236,
-  "h": 376
+  "w": 147,
+  "h": 199
  }
 }

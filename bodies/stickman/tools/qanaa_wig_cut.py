@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The long wig cut out of Mohamed's own turnaround sheet, not drawn in code.
 
-    in   films/qanaa/assets/girl_turnaround_3views.jpg   his three views, full body
+    in   films/qanaa/assets/girl_turnaround_ponytail.jpg  his three views, full body (tied-back wig)
     out  films/qanaa/assets/wig_cut/{front,side,back}.png  his hair pixels, his outline, alpha cut
          films/qanaa/assets/wig_cut/measure.json           what was measured, in his pixels
 
@@ -15,7 +15,7 @@ import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 ASSETS = os.path.join(ROOT, 'films', 'qanaa', 'assets')
-SHEET = os.path.join(ASSETS, 'girl_turnaround_3views.jpg')
+SHEET = os.path.join(ASSETS, 'girl_turnaround_ponytail.jpg')
 OUT = os.path.join(ASSETS, 'wig_cut')
 VIEWS = ('front', 'side', 'back')
 

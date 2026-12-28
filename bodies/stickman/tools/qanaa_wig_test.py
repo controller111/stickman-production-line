@@ -9,7 +9,7 @@ import qanaa_heads as Q
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'out', 'qanaa', 'wig_test.png')
 SHEET = os.path.join(Q.ROOT, 'films', 'qanaa', 'assets', 'girl_turnaround_3views.jpg')
 meas = json.load(open(os.path.join(Q.WIG, 'measure.json')))
-s = Q.WIG_SCALE
+s = Q._face_box(Q.base_layer('front'))['w'] / float(meas['front']['face_w'])
 src = Image.open(SHEET).convert('RGBA')
 rows = []
 for view in ('front', 'side', 'back'):
