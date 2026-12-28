@@ -40,7 +40,7 @@ WIG = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref')
 # the reference cuts and keep their pixels exactly as they are.
 HAIR = {
     'front': ('front_painted.png', 1.16, (-74.0, -74.0), False),
-    'side': ('hair_side_clean.png', 0.68, None, True),
+    'side': ('hair_side_filled.png', 0.68, None, True),
     'back': ('back.png', 1.16, (-1.2, -80.0), False),
 }
 SIDE_TOP = 0.10          # hair top this fraction of the hair's height above the head's top

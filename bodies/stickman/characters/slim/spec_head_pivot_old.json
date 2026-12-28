@@ -1,17 +1,33 @@
 {
+ "_note": "old values, read from spec.json before this change; restore this dict into spec.json to revert in one step",
  "head_pivot_px": {
   "front": [
-   201,
-   412
+   249,
+   451
   ],
   "side": [
-   569,
-   412
+   624,
+   468
   ],
   "back": [
-   953,
-   412
+   992,
+   450
   ]
  },
- "_note": "old values, read from spec.json before his adopted head was mounted; restore this dict into spec.json to revert in one step"
+ "_older": {
+  "head_pivot_px": {
+   "front": [
+    201,
+    412
+   ],
+   "side": [
+    569,
+    412
+   ],
+   "back": [
+    953,
+    412
+   ]
+  }
+ }
 }

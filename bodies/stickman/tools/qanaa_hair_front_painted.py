@@ -23,6 +23,7 @@ ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref', 'front.png')
 REACH = 3.5      # px: how far from the painted body a pixel may sit and still be hair
 MIN_COMPONENT = 1000   # px: below this a structure is a leftover dash, not one of his two paintings
+LOCK_LIFT = 24    # px in the cut's own scale: the lock's cut top edge goes behind the head
 DST = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref', 'front_painted.png')
 
 
@@ -65,8 +66,21 @@ def main():
     n2, lab2, st2, _ = cv2.connectedComponentsWithStats((al > 0).astype(np.uint8), 8)
     big = [i for i in range(1, n2) if st2[i][4] >= MIN_COMPONENT]
     al = np.where(np.isin(lab2, big), al, 0).astype(np.uint8)
-    hem = before - int((al > 0).sum())
     a[..., 3] = al
+
+    # The lock's top edge is a straight cut across the hair, and on the head it landed a few px below
+    # the chin, so the edge showed as a flat brown rim floating under the jaw. Lifting the lock as a
+    # whole tucks that edge behind the head and keeps every pixel of it exactly as drawn; nothing is
+    # redrawn, shortened or resampled.
+    if len(big) > 1:
+        lock = min(big, key=lambda i: st2[i][4])
+        m = lab2 == lock
+        ys, xs = np.nonzero(m)
+        sub = a[ys, xs].copy()
+        a[ys, xs] = 0
+        a[ys - LOCK_LIFT, xs] = sub
+    hem = before - int((a[..., 3] > 0).sum())
+    al = a[..., 3]
     out = Image.fromarray(a).crop(Image.fromarray(al).getbbox())
     out.save(DST)
     print('px outside the hair silhouette removed', hem)
