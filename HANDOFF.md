@@ -120,3 +120,31 @@ seated phase (frames 40-80) holds hip_height 0.048, foot_x -0.0389, foot_y 0.025
 and that is what reads as a crouch. v2 should hold the same phase window but put the feet in front
 of the hips near the floor (foot_x positive, foot_y small) and drop the knee, then be checked as a
 still against plate 04 before it goes into any render.
+
+## qanaa — the girl, engine-built (Dec 28 14:57)
+
+The direction that stands: **she is the engine's own character.** The stick-man body and the square
+base head as they are, his wig on that head, her colours and her pyjama set up as an outfit, the
+engine's movement files driving her, composited on one of his clean backgrounds at the reference
+position and size. Nothing is cut out of his drawings; nothing is rebuilt.
+
+`tools/qanaa_girl_shot.py` (new, no engine file edited):
+- `setup()` puts `heads/square/girl/*` where the engine reads a head, through `qanaa_girl_head_install`.
+- Outfit = `characters/slim/outfits_pyjama_v2.json` + `puffy` (his pyjama is baggy).
+- `ref_for(bg)` carries the plate-22 reference onto a background of any size: pelvis x 800, sole
+  y 1039, H 880 on the 2048 plate; the clean plates are 2096x1184 (k = 1.0234).
+- `frame()` draws her on black and on white and takes alpha = 1-(W-B)/255, so the composite has no
+  colour fringe. `mirror` flips her about her own x (the engine's side view faces +x, his plate's
+  girl faces -x).
+- `shot()` walks her out from the reference position and back, ten seconds.
+- `calib()` prints the movement-file calibration.
+
+**The walk's calibration (measured, not assumed):** `solve.py` rescales motion lengths by
+`SCALE = 1.1120` because the motion files were authored for a body with a 0.259 H leg and this body's
+is 0.288. The poses fit. The *travel* constant in `run.py` was never rescaled: it walks the side view
+at 0.4185 H per cycle, while the file's own planted foot travels 0.463 H per cycle
+(0.4185 x 1.112 = 0.465). At the old constant the planted foot slides ~0.045 H (~40 px at her size)
+every cycle. `qanaa_girl_shot.py` uses the measured stride.
+
+**Still rough:** her limbs are the engine's slim tubes, so the pyjama reads tighter than his drawing;
+the head layer carries no mouth; the hair is his wig mass, drawn as a solid shape with the head.
