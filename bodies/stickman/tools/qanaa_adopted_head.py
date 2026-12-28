@@ -106,7 +106,7 @@ def mounted(view, mouth='open', eyes=True):
         mx, my = EYES_AT[view]
         place(cv, ep, x0 + mx * W, y0 + my * H, EYE_SPAN * W if view == 'front' else ep.width * (W / PLATE_W))
     if view != 'back':
-        mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, mouth))), drop_skin=True)
+        mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, mouth))), drop_skin=(view == 'side'))
         mx, my = MOUTH_AT[view]
         place(cv, mp, x0 + mx * W, y0 + my * H, MOUTH_SPAN[view] * W, soften=0.6 if view == 'side' else 0.0, drop_white=(view == 'side'))
     return cv
@@ -135,7 +135,7 @@ def blink_frames(view, n=24, base_mouth='half'):
             cv = Image.new('RGBA', head.size, (0, 0, 0, 0)); cv.alpha_composite(im)
             span = EYE_SPAN * W if view == 'front' else ep.width * (W / PLATE_W)
             place(cv, lid, x0 + mx * W, y0 + my * H, span)
-            mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, seq[i % len(seq)]))), drop_skin=True)
+            mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, seq[i % len(seq)]))), drop_skin=(view == 'side'))
             mmx, mmy = MOUTH_AT[view]
             place(cv, mp, x0 + mmx * W, y0 + mmy * H, MOUTH_SPAN[view] * W)
             im = cv
@@ -164,7 +164,7 @@ def install():
         im.save(p); wrote.append(p)
     for view in ('front', 'side'):
         for state in ('open', 'half', 'closed'):
-            mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, state))), drop_skin=True)
+            mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, state))), drop_skin=(view == 'side'))
             x0, y0, x1, y1 = head_box(view); W, H = x1 - x0, y1 - y0
             span = MOUTH_SPAN[view] * W
             k = span / mp.width
