@@ -23,7 +23,7 @@ def run(name, frames=120):
     for i in range(frames):
         t = i / FPS
         O = Q.pose.at(mot, 'side', (t % per) / per)
-        img, a = Q.render_rgba(O)
+        img, a = Q.render_rgba(O, tint=True)
         fr = bg.copy(); Q.stamp(fr, img, a, XAT.get(name, Q.X0), Q.GROUND)
         p.stdin.write(cv2.resize(fr, (Q.OW, Q.OH), interpolation=cv2.INTER_AREA)[:, :, ::-1].tobytes())
         if i == frames // 2:

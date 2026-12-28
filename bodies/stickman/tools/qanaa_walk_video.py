@@ -59,7 +59,7 @@ def main():
         if key and key in cache:
             img, a = cache[key]
         else:
-            img, a = Q.render_rgba(O)
+            img, a = Q.render_rgba(O, tint=True)
             if key:
                 cache[key] = (img, a)
         Q.stamp(bg, img, a, x, GROUND)

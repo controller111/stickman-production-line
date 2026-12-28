@@ -58,7 +58,7 @@ def main():
             else:
                 O = pose.standing('side') if pa is None else (
                     pose_bent(mot, pa) if bent else pose.at(mot, 'side', pa))
-                img, a = Q.render_rgba(O)
+                img, a = Q.render_rgba(O, tint=True)
                 if pa is None:
                     cache[key] = (img, a)
             bg = bg0.copy()

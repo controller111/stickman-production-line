@@ -10,13 +10,20 @@ Every frame is rendered on its own. Nothing is held: scene 1 walks on a per-fram
 breathes, sways and blinks; scene 2 acts the anger with the brow pressing down, the eyes narrowing,
 a breath in the torso and a small head sway, all interpolated per frame.
 
-The head layer the engine reads is swapped by pointing head.py at a temporary folder, so nothing in
-characters/slim/head and nothing in stickman/ is edited. The canvas is padded so the wig can hang
-past the head, and head.py's crop origin moves by the same padding so the chin pivot stays put.
+The head layer the engine reads is the one the line installed - characters/slim/head, written by
+tools/qanaa_adopted_head.py from the slots file. This film writes its own per-frame variants of that
+layer (blink, the acted anger) into the same installed folder, because that is where head.py looks,
+and puts the installed face back when the render ends. The canvas is padded so the wig can hang past
+the head, and head.py's crop origin moves by the same padding so the chin pivot stays put. Nothing in
+stickman/ is edited.
+
+Every placement number comes from characters/slim/head/face_slots.json: the front and side face
+slots, and the film's own section (which cell acts the anger, where its eye line sits, how far the
+brow presses). The film holds no placement numbers of its own.
 
     python tools/qanaa_test_film.py -> out/qanaa/test_film_10s.mp4
 """
-import os, sys, json, math, shutil, subprocess, tempfile
+import os, sys, json, math, shutil, subprocess
 import numpy as np, cv2
 from PIL import Image
 
@@ -36,9 +43,13 @@ CUT = 120                         # frame the second scene starts on
 PAD = 320
 BG_COL = (246, 246, 248)          # flat, per the background rule: one colour, no baked light
 T_WALK0, T_WALK_END = 0.6, 2.05   # she stands, walks, then stays alive to the cut
-ANGRY_CELL = 'front_r2c1'
+INSTALL = os.path.join(ROOT, 'characters', 'slim', 'head')
+SLOTS = json.load(open(os.path.join(INSTALL, 'face_slots.json')))
+FILM = SLOTS['film']
+ANGRY_CELL = FILM['angry_cell']
+EYES_SLOT = (FILM['angry_eye_x'], FILM['angry_eye_line'])
+EYES_W = FILM['eyes_width']
 CROP0 = {v: tuple(headlib.CROP[v]) for v in ('front', 'side', 'back')}
-EYES_SLOT, EYES_W = (0.517, 0.570), 137.7      # the front eyes slot already in use
 
 
 def angry_head(brow_dy=0.0, eye_squash=1.0, eye_dy=0.0):
@@ -112,26 +123,45 @@ def head_layer(view, base):
     return cv
 
 
+MOUTHS = {}
+
+
+def prepare():
+    """the installed mouth layers, kept unpadded in memory so every install can pad them"""
+    for view in ('front', 'side'):
+        p = os.path.join(INSTALL, '%s_mouth_closed.png' % view)
+        MOUTHS[view] = Image.open(p).convert('RGBA')
+
+
 def install(variant):
-    """write the three head layers for this variant and point the engine at them"""
-    tmp = tempfile.mkdtemp(prefix='lara_head_')
+    """write this variant's head layers where head.py reads them, padded for the wig"""
     for view in ('front', 'side', 'back'):
-        base = Image.open(os.path.join(ROOT, 'characters', 'slim', 'head', view + '_head.png')).convert('RGBA')
+        if view == 'back':
+            base = AH.mounted('back')
+        else:
+            base = AH.mounted(view, 'closed', blink=(variant == 'blink'))
         if view == 'front' and variant == 'angry':
             base = angry_head()
-        if variant == 'blink' and view != 'back':
-            base = AH.mounted(view, 'closed', blink=True)
-        head_layer(view, base).save(os.path.join(tmp, view + '_head.png'))
-    headlib.DIR = tmp
+        head_layer(view, base).save(os.path.join(INSTALL, view + '_head.png'))
+        if view in MOUTHS:
+            m = Image.new('RGBA', (MOUTHS[view].width + 2 * PAD, MOUTHS[view].height + 2 * PAD), (0, 0, 0, 0))
+            m.alpha_composite(MOUTHS[view], (PAD, PAD))
+            m.save(os.path.join(INSTALL, '%s_mouth_closed.png' % view))
     headlib._c.clear()
     for view in ('front', 'side', 'back'):
         c = CROP0[view]
         headlib.CROP[view] = (c[0] - PAD, c[1] - PAD, c[2], c[3])
-    return tmp
 
 
-def use(tmp):
-    headlib.DIR = tmp
+def use(_=None):
+    headlib._c.clear()
+
+
+def restore():
+    """put the installed, unpadded face back and hand the engine its own crop back"""
+    AH.install()
+    for view in ('front', 'side', 'back'):
+        headlib.CROP[view] = CROP0[view]
     headlib._c.clear()
 
 
@@ -141,23 +171,26 @@ def bg_frame():
     return img
 
 
-def scene1(neutral, blink_tmp, mot, px_s, sink):
+def scene1(blink, mot, px_s, sink):
     Q.HPX = 1050
     x0, ground = 500.0, 1700
     out = []
+    blink_on = False
     for i in range(CUT):
         u = i / FPS
         walk_t = min(max(0.0, u - T_WALK0), T_WALK_END - T_WALK0)
         x = x0 + px_s * walk_t
         blinking = (3.05 <= u <= 3.25) or (4.45 <= u <= 4.65)
-        use(blink_tmp if blinking else neutral)
+        if blinking != blink_on:
+            install('blink' if blinking else 'neutral')
+            blink_on = blinking
         if T_WALK0 < u < T_WALK_END:
             O = pose.at(mot, 'side', (walk_t / mot['period_s']) % 1.0)
         else:
             O = dict(pose.standing('side'))
             O['torso'] = O.get('torso', 0.0) + 2.2 * math.sin(2 * math.pi * u / 2.4)
             O["head"] = O.get("head", 0.0) + 1.5 * math.sin(2 * math.pi * u / 3.0 + 0.7)
-        img, a = Q.render_rgba(O)
+        img, a = Q.render_rgba(O, tint=False)
         bg = bg_frame()
         stamp_small_shadow(bg, img, a, x, ground)
         sink(bg)
@@ -165,25 +198,25 @@ def scene1(neutral, blink_tmp, mot, px_s, sink):
     return [f for f in out if f is not None]
 
 
-def scene2(angry_tmp, sink):
+def scene2(sink):
     """the anger acted: brow pressing down, eyes narrowing, a breath and a small head sway"""
     Q.HPX = 1500
     out = []
     for i in range(CUT):
         p = i / (CUT - 1)
-        brow_dy = 12.0 * min(1.0, p / 0.30)
+        brow_dy = FILM['brow_press_px'] * min(1.0, p / 0.30)
         if p > 0.80:
-            brow_dy -= 4.0 * (p - 0.80) / 0.20
-        eye_squash = 1.0 - 0.16 * min(1.0, p / 0.35)
-        base = angry_head(brow_dy=brow_dy, eye_squash=eye_squash, eye_dy=brow_dy * 0.25)
-        head_layer('front', base).save(os.path.join(angry_tmp, 'front_head.png'))
-        use(angry_tmp)
+            brow_dy -= FILM['brow_release_px'] * (p - 0.80) / 0.20
+        eye_squash = 1.0 - FILM['eye_squash'] * min(1.0, p / 0.35)
+        base = angry_head(brow_dy=brow_dy, eye_squash=eye_squash, eye_dy=brow_dy * FILM['eye_follow'])
+        head_layer('front', base).save(os.path.join(INSTALL, 'front_head.png'))
+        use()
         O = dict(pose.standing('front'))
         O['torso'] = O.get('torso', 0.0) + 1.8 * math.sin(2 * math.pi * p * 2.0)
         O['head'] = O.get('head', 0.0) + 2.5 * math.sin(2 * math.pi * p * 1.5 + 0.5)
-        img, a = Q.render_rgba(O)
+        img, a = Q.render_rgba(O, tint=False)
         bg = bg_frame()
-        stamp_centred(bg, img, a, W / 2, 2150)
+        stamp_centred(bg, img, a, W / 2, 1840)
         sink(bg)
         out.append(bg if i == 60 else None)
     return [f for f in out if f is not None]
@@ -196,9 +229,8 @@ def main():
     Q.PYJ = json.load(open(os.path.join(ROOT, 'characters', 'slim', 'outfits_pyjama_v2.json')))
     ff = shutil.which('ffmpeg') or '/opt/instinct/media/bin/ffmpeg'
 
-    neutral = install('neutral')
-    blink_tmp = install('blink')
-    use(neutral)
+    prepare()
+    install('neutral')
     mot = motion.load('walk_slow')
     Q.HPX = 1050
     px_s = Q.fit_speed(mot)
@@ -213,11 +245,10 @@ def main():
     def sink(bg):
         p.stdin.write(bg.tobytes())
 
-    s1 = scene1(neutral, blink_tmp, mot, px_s, sink)
-    shutil.rmtree(blink_tmp)
+    s1 = scene1('blink', mot, px_s, sink)
     print('scene 1 done')
-    angry_tmp = install('angry')
-    s2 = scene2(angry_tmp, sink)
+    install('angry')
+    s2 = scene2(sink)
     print('scene 2 done')
     p.stdin.close(); p.wait()
     out = os.path.join(OUT, 'test_film_10s.mp4')
@@ -225,7 +256,8 @@ def main():
     cv2.imwrite(os.path.join(OUT, 'test_film_scene1.png'), s1[0][:, :, ::-1])
     cv2.imwrite(os.path.join(OUT, 'test_film_scene2_angry.png'), s2[0][:, :, ::-1])
     print('wrote', out, os.path.getsize(out))
-    shutil.rmtree(angry_tmp)
+    restore()
+    print('installed face restored')
 
 
 if __name__ == '__main__':

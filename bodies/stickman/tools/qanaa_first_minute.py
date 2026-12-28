@@ -138,15 +138,15 @@ def frame(t):
     kind = s['kind']
     if kind == 'seated':
         O, bob = sit_pose(t)
-        img, a = Q.render_rgba(O, 'closed')
+        img, a = Q.render_rgba(O, 'closed', tint=True)
         stamp_at_head(bg, img, a, s['plate'], flip=True, dy=bob / Q.H * 2048)
     elif kind == 'stand':
-        img, a = Q.render_rgba(pose.standing('side'), 'closed')
+        img, a = Q.render_rgba(pose.standing('side'), 'closed', tint=True)
         stamp_at_head(bg, img, a, s['plate'], flip=True)
     elif kind == 'walk':
         mot = motion.load('walk_slow')                 # side view at a brisk cadence
         O = pose.at(mot, 'side', ((t - s['t'][0]) / (mot['period_s'] * 0.6)) % 1.0)
-        img, a = Q.render_rgba(O, 'closed')
+        img, a = Q.render_rgba(O, 'closed', tint=True)
         stamp_at_head(bg, img, a, s['plate'], flip=True)
     else:                                              # TV insert: the broadcast itself
         img = None

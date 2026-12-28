@@ -105,7 +105,7 @@ def main():
         O = pose.standing('side')
     else:
         O = pose.at(motion.load(a.motion), 'side', a.phase)
-    img, al = Q.render_rgba(O, a.mouth)
+    img, al = Q.render_rgba(O, a.mouth, tint=True)
     if a.legs:
         import qanaa_legs
         img, al = qanaa_legs.seated(img, al, O, Q.HPX * Q.SS, (img.shape[1] / 2.0, img.shape[0] * 0.88), Q.PYJ)

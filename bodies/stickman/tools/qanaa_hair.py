@@ -5,8 +5,16 @@ The cut and the numbers travel together, because the same physical fit needs a d
 against a different cut: a piece cut from a bigger face lands at the same size with a smaller
 scale, so there is no single scale for the three views.
 
-  front / back  his original cuts at 1.16, placed by an explicit offset in head pixels from the
-                head's alpha-box top-left - the reference fit, measured on his reference image.
+  front         hair_side_clean.png's front twin: rebuilt from his own ponytail vector
+                (films/qanaa/assets/wig_svg/front.png, the hair paths only) because the older
+                front.png cut carried a copy of his head outline and both ears, which drew a
+                second black line and a second pair of ear tabs over the head.
+                His whole front wig, ink only - no crop of a single blob, because the wig is one
+                drawing: the fringe, the strands at both sides and the small tail belong together.
+                scale 0.405 of the cut's own size (his front wig ink is 1191 px wide for a 459 px
+                head), offset in head px from the head's alpha-box top-left, set so the crown sits
+                8 px above the head's top and the mass is centred on the head.
+  back          his original cut at 1.16, placed by an explicit offset.
   side          hair_side_clean.png, rebuilt around the new head rather than the old square one.
                 No pixel offset at all: the rule is the whole placement.
                   scale 0.68 of the cut's own size
@@ -30,7 +38,7 @@ WIG = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref')
 # Only his rebuilt side cut carries the orange rim on its face edge; the front and back cuts are
 # the reference cuts and keep their pixels exactly as they are.
 HAIR = {
-    'front': ('front.png', 1.16, (-75.4, -79.0), False),
+    'front': ('front_hair.png', 0.405, (-17.0, -33.5), False),
     'side': ('hair_side_clean.png', 0.68, None, True),
     'back': ('back.png', 1.16, (-1.2, -80.0), False),
 }

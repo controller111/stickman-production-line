@@ -1,0 +1,2 @@
+file /workspace/stickman-production-line/bodies/stickman/out/qanaa/girl_engine_walk_1_right.mp4
+file /workspace/stickman-production-line/bodies/stickman/out/qanaa/girl_engine_walk_2_left.mp4

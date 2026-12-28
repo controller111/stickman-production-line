@@ -48,8 +48,12 @@ def cover(path):
     return cv2.resize(im[y0:y0 + H, x0:x0 + W], (W * SS, H * SS), interpolation=cv2.INTER_LANCZOS4)
 
 
-def render_rgba(O, mouth='closed', tint=True):
-    """the character alone on a key colour, so it can be scaled and laid on the plate"""
+def render_rgba(O, mouth='closed', *, tint):
+    """the character alone on a key colour, so it can be scaled and laid on the plate.
+
+    `tint` is the night grade of the 20 s clip and has no default: a caller has to say whether it
+    wants the character lit by a television or in plain daylight. Inheriting it by accident put a
+    cool multiply over a daylight scene and turned his orange face into 188,127,7."""
     w, h = int(HPX * SS * 1.9), int(HPX * SS * 1.45)
     img = np.full((h, w, 3), (255, 0, 255), np.uint8)
     draw.character(img, O, PYJ, (w / 2, h * 0.88), HPX * SS, mouth)
@@ -140,20 +144,20 @@ def main():
         t = i / FPS
         bg = bg0.copy()
         if t < T_TURN0:                                        # standing, side on
-            img, a = render_rgba(pose.standing('side')); stamp(bg, img, a, X0, GROUND)
+            img, a = render_rgba(pose.standing('side'), tint=True); stamp(bg, img, a, X0, GROUND)
         elif t < T_TURN1:                                      # turning to camera
             u = (t - T_TURN0) / (T_TURN1 - T_TURN0)
-            img, a = render_rgba(pose.standing('side')); stamp(bg, img, a, X0, GROUND, max(0.12, 1 - u))
-            img, a = render_rgba(pose.standing('front')); stamp(bg, img, a, X0, GROUND, max(0.12, u))
+            img, a = render_rgba(pose.standing('side'), tint=True); stamp(bg, img, a, X0, GROUND, max(0.12, 1 - u))
+            img, a = render_rgba(pose.standing('front'), tint=True); stamp(bg, img, a, X0, GROUND, max(0.12, u))
         elif t < T_WALK0:                                      # standing, facing camera
-            img, a = render_rgba(pose.standing('front')); stamp(bg, img, a, X0, GROUND)
+            img, a = render_rgba(pose.standing('front'), tint=True); stamp(bg, img, a, X0, GROUND)
         elif t < T_WALK1:                                      # four steps, side on
             u = t - T_WALK0
             O = pose.at(mot, 'side', (u / WALK_PERIOD) % 1.0)
-            img, a = render_rgba(O); stamp(bg, img, a, X0 + px_per_s * u, GROUND)
+            img, a = render_rgba(O, tint=True); stamp(bg, img, a, X0 + px_per_s * u, GROUND)
         else:                                                  # talking to camera
             m = M[min(i - int(round(T_TALK0 * FPS)), len(M) - 1)]
-            img, a = render_rgba(pose.standing('front'), m)
+            img, a = render_rgba(pose.standing('front'), m, tint=True)
             stamp(bg, img, a, X0 + px_per_s * (T_WALK1 - T_WALK0), GROUND)
         f = cv2.resize(bg, (OW, OH), interpolation=cv2.INTER_AREA)
         p.stdin.write(f.tobytes())
