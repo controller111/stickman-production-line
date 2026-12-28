@@ -5,5 +5,5 @@
            "hip": [0.048, 0.0], "knee": [0.052, -0.145], "ankle": [0.056, -0.288]},
  "neck_up": 0.328, "ankle_h": 0.053, "chin_above_neck": 0.031,
  "skin": {"color": [255, 255, 255], "shade": [224, 224, 228], "arm_width": 0.0155, "leg_width": 0.018, "neck_width": 0.023, "outline": 0.0036},
- "head_pivot_px": {"front": [201, 412], "side": [569, 412], "back": [953, 412]}
+ "head_pivot_px": {"front": [249, 451], "side": [624, 468], "back": [992, 450]}
 }

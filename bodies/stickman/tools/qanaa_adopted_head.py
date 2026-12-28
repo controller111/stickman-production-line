@@ -26,15 +26,33 @@ INSTALL = os.path.join(ROOT, 'characters', 'slim', 'head')
 
 # the square plate the mouth layers were drawn on
 PLATE_W, PLATE_H = 365.0, 368.0
-MOUTH_AT = {'front': (0.517, 0.728), 'side': (0.730, 0.700)}
-EYES_AT = {'front': (0.517, 0.600), 'side': (0.700, 0.600)}
+MOUTH_AT = {'front': (0.517, 0.728), 'side': (0.745, 0.730)}
+EYES_AT = {'front': (0.517, 0.600), 'side': (0.720, 0.550)}
 EYE_SPAN = 0.30          # eye pair width / head width
-MOUTH_SPAN = {'front': 0.200, 'side': 0.100}   # mouth width / head width
+MOUTH_SPAN = {'front': 0.200, 'side': 0.095}   # mouth width / head width
 BG = (245, 245, 245)
 
 
-def ink(img):
+def ink(img, drop_skin=False):
+    """crop to the drawn ink; drop_skin removes the skin-coloured box some of his mouth layers
+    carry, which would otherwise show as a lighter rectangle over his head's orange"""
     a = np.array(img.convert('RGBA'))
+    if drop_skin:
+        import cv2
+        r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+        skin = ((r > 165) & (g > 95) & (b < 150)).astype(np.uint8)
+        h, w = skin.shape
+        m = np.zeros((h + 2, w + 2), np.uint8)
+        for x in range(w):
+            for y in (0, h - 1):
+                if skin[y, x]:
+                    cv2.floodFill(skin, m, (x, y), 0)
+        for y in range(h):
+            for x in (0, w - 1):
+                if skin[y, x]:
+                    cv2.floodFill(skin, m, (x, y), 0)
+        a[..., 3] = np.where(skin > 0, 0, a[..., 3])
+        img = Image.fromarray(a)
     ys, xs = np.where(a[..., 3] > 128)
     return img.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
 
@@ -45,11 +63,19 @@ def head_box(view):
     return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
 
 
-def place(canvas, piece, cx, cy, span):
+def place(canvas, piece, cx, cy, span, soften=0.0, drop_white=False):
     """scale piece to span px wide, centre it on cx,cy, composite it"""
     k = span / piece.width
     w, h = max(1, int(round(piece.width * k))), max(1, int(round(piece.height * k)))
     p = piece.resize((w, h), Image.LANCZOS)
+    if soften:
+        from PIL import ImageFilter
+        p = p.filter(ImageFilter.GaussianBlur(soften))
+    if drop_white:
+        b = np.array(p)
+        light = (b[..., 0] > 190) & (b[..., 1] > 190) & (b[..., 2] > 190)
+        b[..., 3] = np.where(light, 0, b[..., 3])
+        p = Image.fromarray(b)
     canvas.alpha_composite(p, (int(round(cx - w / 2)), int(round(cy - h / 2))))
 
 
@@ -80,9 +106,9 @@ def mounted(view, mouth='open', eyes=True):
         mx, my = EYES_AT[view]
         place(cv, ep, x0 + mx * W, y0 + my * H, EYE_SPAN * W if view == 'front' else ep.width * (W / PLATE_W))
     if view != 'back':
-        mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, mouth))))
+        mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, mouth))), drop_skin=True)
         mx, my = MOUTH_AT[view]
-        place(cv, mp, x0 + mx * W, y0 + my * H, MOUTH_SPAN[view] * W)
+        place(cv, mp, x0 + mx * W, y0 + my * H, MOUTH_SPAN[view] * W, soften=0.6 if view == 'side' else 0.0, drop_white=(view == 'side'))
     return cv
 
 
@@ -109,7 +135,7 @@ def blink_frames(view, n=24, base_mouth='half'):
             cv = Image.new('RGBA', head.size, (0, 0, 0, 0)); cv.alpha_composite(im)
             span = EYE_SPAN * W if view == 'front' else ep.width * (W / PLATE_W)
             place(cv, lid, x0 + mx * W, y0 + my * H, span)
-            mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, seq[i % len(seq)]))))
+            mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, seq[i % len(seq)]))), drop_skin=True)
             mmx, mmy = MOUTH_AT[view]
             place(cv, mp, x0 + mmx * W, y0 + mmy * H, MOUTH_SPAN[view] * W)
             im = cv
@@ -138,7 +164,7 @@ def install():
         im.save(p); wrote.append(p)
     for view in ('front', 'side'):
         for state in ('open', 'half', 'closed'):
-            mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, state))))
+            mp = ink(Image.open(os.path.join(A, '%s_mouth_%s.png' % (view, state))), drop_skin=True)
             x0, y0, x1, y1 = head_box(view); W, H = x1 - x0, y1 - y0
             span = MOUTH_SPAN[view] * W
             k = span / mp.width
