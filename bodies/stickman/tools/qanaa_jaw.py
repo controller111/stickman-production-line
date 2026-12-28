@@ -24,9 +24,11 @@ import qanaa_living_still as L
 MOUTH = (910, 511, 1029, 590)
 REGION = (890, 498, 1050, 600)      # x0, y0, x1, y1: his mouth, and the chin line is the floor
 CHIN = 600                          # the face's own bottom edge: the jaw warp stops here
+NOSE = 494                          # his nose line: the upper lip stops fading before it
 NECK = 628                          # the head thrust has faded out by here
 JAW = 21.0                          # px of jaw travel at full voice, plate scale (14 on screen)
 THRUST = 6.0                        # px the head itself pushes down, plate scale (4 on screen)
+UP = 10.5                           # px his upper lip edge rises, half the jaw and never more
 FPS, OW, OH = L.FPS, L.OW, L.OH
 
 
@@ -43,6 +45,23 @@ def jaw_weights(shape):
     w = wx * wy
     w = w * w * (3 - 2 * w)
     w[(Y < y0) | (Y > y1) | (X < x0) | (X > x1)] = 0.0
+    return w.astype(np.float32)
+
+
+def lip_weights(shape):
+    """his upper lip edge: full at the top edge of his mouth, gone by his nose, so the gap under
+    the nose narrows but can never close"""
+    x0, y0, x1, y1 = REGION
+    H, W = shape
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+    my0 = MOUTH[1]
+    w = np.clip((Y - (my0 - (my0 - NOSE))) / float(my0 - NOSE), 0.0, 1.0)   # 0 at the nose, 1 at his lip
+    w = w * w * (3 - 2 * w)
+    mx0, mx1 = MOUTH[0], MOUTH[2]
+    wx = np.clip((X - x0) / float(mx0 - x0), 0.0, 1.0) * np.clip((x1 - X) / float(x1 - mx1), 0.0, 1.0)
+    inside = np.clip((my0 + 18.0 - Y) / 18.0, 0.0, 1.0)      # gone 18 px into his mouth, so the jaw
+    w = w * wx * inside                                     # edge keeps its own full travel
+    w[(Y < NOSE) | (Y > MOUTH[3]) | (X < x0) | (X > x1)] = 0.0
     return w.astype(np.float32)
 
 
@@ -72,6 +91,7 @@ def main():
     ap.add_argument('--cy', type=float, default=0.5)
     ap.add_argument('--jaw', type=float, default=JAW)
     ap.add_argument('--thrust', type=float, default=THRUST)
+    ap.add_argument('--up', type=float, default=None)
     ap.add_argument('--name', default=None)
     ap.add_argument('--no-audio', action='store_true')
     a = ap.parse_args()
@@ -80,19 +100,19 @@ def main():
     arr = np.asarray(ref)
     clean = np.asarray(Image.open(os.path.join(L.PL, 'background_no_girl', '%02d.webp' % a.plate))
                        .convert('RGB'))
-    jaw = jaw_weights(arr.shape[:2])
+    jaw = jaw_weights(arr.shape[:2]) * a.jaw
+    up = lip_weights(arr.shape[:2]) * (a.jaw / 2.0 if a.up is None else a.up)
     head = head_weights(arr, clean) * a.thrust
-    jaw = jaw * a.jaw
     env = L.envelope(a.start, a.start + a.dur)
     nf = len(env)
-    print('plate %02d: mouth %s, jaw %.1f px, head thrust %.1f px, %d frames'
-          % (a.plate, MOUTH, a.jaw, a.thrust, nf))
+    print('plate %02d: mouth %s, jaw %.1f px, upper lip %.1f px, head thrust %.1f px, %d frames'
+          % (a.plate, MOUTH, a.jaw, a.jaw / 2.0 if a.up is None else a.up, a.thrust, nf))
 
     Y, X = np.mgrid[0:arr.shape[0], 0:arr.shape[1]].astype(np.float32)
 
     def frame(i):
         d = float(env[min(i, len(env) - 1)])
-        dy = Y - (jaw * d + head * d)
+        dy = Y - (jaw * d - up * d + head * d)
         fr = cv2.remap(arr, X, dy.astype(np.float32), cv2.INTER_LINEAR,
                        borderMode=cv2.BORDER_REPLICATE)
         im = Image.fromarray(fr)
