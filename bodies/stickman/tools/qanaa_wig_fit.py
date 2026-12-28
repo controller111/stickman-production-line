@@ -30,9 +30,9 @@ HEAD = {'front': '/downloads/head_front-0a7fa885.png',
         'back': '/downloads/head_back-2f66b2e9.png'}
 
 # kind -> (kx, ky, x, y).  'cap' is the piece over the skull, 'lock' the front's loose lock.
-FIT = {'front': [('lock', 2.85, 3.25, -43, 217), ('cap', 2.85, 3.25, 37, -92)],
-       'side':  [('cap', 1.97, 2.59, -6, -45)],
-       'back':  [('cap', 2.55, 3.20, 25, -140)]}
+FIT = {'front': [('lock', 2.30, 3.00, -95, 225), ('cap', 2.40, 2.35, 28, -30)],
+       'side':  [('cap', 2.00, 2.55, 35, -75)],
+       'back':  [('cap', 2.72, 2.85, 25, -8)]}
 
 # drawing order: the front's lock goes under the head and under the cap, so the wing hides its cut
 ORDER = {'front': ['lock', 'head', 'cap'], 'side': ['head', 'cap'], 'back': ['head', 'cap']}
