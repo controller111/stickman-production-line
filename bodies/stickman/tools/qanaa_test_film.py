@@ -31,7 +31,7 @@ PAD = 320
 BG_COL = (246, 246, 248)          # flat, per the background rule: one colour, no baked light
 T_WALK0, T_WALK1 = 0.0, 5.0
 T_ANGRY = 5.0
-T_WALK_END = 2.6                 # she walks in, stops, and holds the last of scene 1
+T_WALK_END = 1.95                 # she walks in, stops, and holds the last of scene 1
 ANGRY_CELL = 'front_r2c1'
 CROP0 = {v: tuple(headlib.CROP[v]) for v in ('front', 'side', 'back')}
 EYES_SLOT, EYES_W = (0.517, 0.570), 137.7      # the front eyes slot already in use
@@ -61,6 +61,13 @@ def angry_head():
     return cv
 
 
+def stamp_centred(bg, img, a, target_cx, y):
+    """place the character so the whole drawn figure - ponytail included - is centred on target_cx"""
+    ys, xs = np.nonzero(a)
+    bx = (xs.min() + xs.max()) / 2.0
+    stamp_small_shadow(bg, img, a, target_cx - (bx - img.shape[1] / 2.0), y)
+
+
 def head_layer(view, base):
     """head plus wig on a padded canvas, and the crop shift that keeps the chin pivot in place"""
     x0, y0, x1, y1 = AH.head_box(view)
@@ -78,6 +85,8 @@ def install(variant):
         base = Image.open(os.path.join(ROOT, 'characters', 'slim', 'head', view + '_head.png')).convert('RGBA')
         if view == 'front' and variant == 'angry':
             base = angry_head()
+        if variant == 'blink' and view != 'back':
+            base = AH.mounted(view, 'closed', blink=True)
         head_layer(view, base).save(os.path.join(tmp, view + '_head.png'))
     headlib.DIR = tmp
     headlib._c.clear()
@@ -131,27 +140,47 @@ def main():
     print('walk %.0f px/s' % px_s)
 
     # scene 1: she walks across a flat room, camera fixed
-    x0, ground = 470.0, 1700
+    x0, ground = 455.0, 1700
     walk = []
     n1 = int(T_WALK1 * FPS)
+    blink_tmp = install('blink')
+    headlib.DIR = neutral; headlib._c.clear()
+    settled = {}
     for i in range(n1):
         u = i / FPS
         walk_t = min(max(0.0, u - 0.6), T_WALK_END - 0.6)
-        O = pose.at(mot, 'side', (walk_t / mot['period_s']) % 1.0) if 0.6 < u < T_WALK_END else pose.standing('side')
         x = x0 + px_s * walk_t
-        img, a = Q.render_rgba(O)
         bg = bg_frame()
-        stamp_small_shadow(bg, img, a, x, ground)
+        blinking = 2.90 <= u <= 3.08 or 4.40 <= u <= 4.58
+        if 0.6 < u < T_WALK_END:
+            img, a = Q.render_rgba(pose.at(mot, 'side', (walk_t / mot['period_s']) % 1.0))
+            stamp_small_shadow(bg, img, a, x, ground)
+        else:
+            O = dict(pose.standing('side'))
+            O['head'] = O.get('head', 0.0) + (4.0 if 3.3 <= u <= 4.2 else 0.0)
+            O['torso'] = O.get('torso', 0.0) + (2.5 if 2.2 <= u <= 2.8 else 0.0)
+            key = (round(O['head'], 2), round(O['torso'], 2), blinking)
+            if key not in settled:
+                keep = neutral
+                if blinking:
+                    headlib.DIR = blink_tmp; headlib._c.clear()
+                img, a = Q.render_rgba(O)
+                if blinking:
+                    headlib.DIR = keep; headlib._c.clear()
+                settled[key] = (img, a)
+            img, a = settled[key]
+            stamp_small_shadow(bg, img, a, x, ground)
         walk.append(bg)
+    shutil.rmtree(blink_tmp)
 
     # scene 2: bust shot, fixed camera, the angry face comes up after half a second
-    Q.HPX = 2000
+    Q.HPX = 1800
     frames = {}
     for variant in ('angry',):
         tmp = install(variant)
         img, a = Q.render_rgba(pose.standing('front'))
         bg = bg_frame()
-        stamp_small_shadow(bg, img, a, W / 2, 2480)
+        stamp_centred(bg, img, a, W / 2, 2480)
         frames[variant] = bg
         shutil.rmtree(tmp)
 
