@@ -87,6 +87,30 @@ def install(variant):
     return tmp
 
 
+def stamp_small_shadow(bg, img, a, x, y):
+    """Q.stamp's contact shadow is 0.30 of the character height wide, which runs off a 1080 frame
+    at the edges; this draws the same shadow at 0.16 so it stays inside."""
+    hpx, ss = Q.HPX, Q.SS
+    px = int(round(x * ss - img.shape[1] / 2)); py = int(round(y * ss - img.shape[0] * 0.88))
+    cx_, cy_ = int(round(x * ss)), int(round(y * ss + 3 * ss))
+    rx_, ry_ = int(0.16 * hpx * ss), int(0.030 * hpx * ss)
+    bx0, bx1 = max(0, cx_ - rx_ - 30), min(bg.shape[1], cx_ + rx_ + 30)
+    by0, by1 = max(0, cy_ - ry_ - 30), min(bg.shape[0], cy_ + ry_ + 30)
+    if bx1 > bx0 and by1 > by0:
+        sh = np.zeros((by1 - by0, bx1 - bx0), np.float32)
+        cv2.ellipse(sh, (cx_ - bx0, cy_ - by0), (rx_, ry_), 0, 0, 360, 1.0, -1)
+        sh = cv2.GaussianBlur(sh, (0, 0), 7 * ss)
+        roi = bg[by0:by1, bx0:bx1].astype(np.float32)
+        bg[by0:by1, bx0:bx1] = np.clip(roi * (1 - 0.42 * sh[..., None]), 0, 255).astype(np.uint8)
+    H_, W_ = img.shape[:2]
+    x0, y0 = max(0, px), max(0, py)
+    x1, y1 = min(bg.shape[1], px + W_), min(bg.shape[0], py + H_)
+    if x1 <= x0 or y1 <= y0: return
+    sub = img[y0 - py:y1 - py, x0 - px:x1 - px]
+    al = (a[y0 - py:y1 - py, x0 - px:x1 - px].astype(np.float32) / 255.0)[..., None]
+    bg[y0:y1, x0:x1] = (sub * al + bg[y0:y1, x0:x1] * (1 - al)).astype(np.uint8)
+
+
 def bg_frame():
     img = np.zeros((H, W, 3), np.uint8)
     img[:] = BG_COL
@@ -117,17 +141,17 @@ def main():
         x = x0 + px_s * walk_t
         img, a = Q.render_rgba(O)
         bg = bg_frame()
-        Q.stamp(bg, img, a, x, ground)
+        stamp_small_shadow(bg, img, a, x, ground)
         walk.append(bg)
 
     # scene 2: bust shot, fixed camera, the angry face comes up after half a second
     Q.HPX = 2000
     frames = {}
-    for variant in ('neutral', 'angry'):
+    for variant in ('angry',):
         tmp = install(variant)
         img, a = Q.render_rgba(pose.standing('front'))
         bg = bg_frame()
-        Q.stamp(bg, img, a, W / 2, 2480)
+        stamp_small_shadow(bg, img, a, W / 2, 2480)
         frames[variant] = bg
         shutil.rmtree(tmp)
 
@@ -137,10 +161,9 @@ def main():
                           '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
                           '-pix_fmt', 'yuv420p', tmpv], stdin=subprocess.PIPE)
     for i in range(n1):
-        p.stdin.write(walk[i][:, :, ::-1].tobytes())
+        p.stdin.write(walk[i].tobytes())
     for i in range(int(T_WALK1 * FPS), 10 * FPS):
-        v = 'neutral' if i < int(T_WALK1 * FPS) + 12 else 'angry'
-        p.stdin.write(frames[v][:, :, ::-1].tobytes())
+        p.stdin.write(frames['angry'].tobytes())
     p.stdin.close(); p.wait()
     out = os.path.join(OUT, 'test_film_10s.mp4')
     os.replace(tmpv, out)
