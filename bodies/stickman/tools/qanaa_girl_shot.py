@@ -33,7 +33,15 @@ OUTFIT = json.load(open(os.path.join(ROOT, 'characters', 'slim', 'outfits_pyjama
 OUTFIT['puffy'] = True          # his pyjama is baggy: the engine's winter cut, not a tight tube
 
 KEY = np.array([255, 0, 255], float)
-STRIDE = 0.463      # H per period, measured off the planted foot (run.py's 0.4185 is the pre-rescale stride)
+def _stride():
+    """the stride the movement file actually walks at, from the table qanaa_stride.py writes"""
+    p = os.path.join(ROOT, 'motions', '_stride.json')
+    if os.path.exists(p):
+        return json.load(open(p))['stride'].get('walk_slow', 0.4463)
+    return 0.4185 * 1.112
+
+
+STRIDE = _stride()  # H per cycle, measured off the planted foot (run.py's 0.4185 is the pre-rescale stride)
 
 
 def setup():
@@ -65,7 +73,9 @@ def frame(bg, O, x_px, hpx=None, mirror=True, R=None):
     R = R or REF
     hpx = hpx or R['hpx']
     h, w = bg.shape[:2]
-    rgb, a = character_layer(O, (w, h), (x_px, R['sole_y']), hpx)
+    # a mirror about the canvas centre only keeps her at x_px if she is drawn at w-1-x_px first
+    draw_x = (w - 1 - x_px) if mirror else x_px
+    rgb, a = character_layer(O, (w, h), (draw_x, R['sole_y']), hpx)
     if mirror:
         rgb = rgb[:, ::-1].copy(); a = a[:, ::-1].copy()
     return np.clip(rgb * a[..., None] + bg.astype(float) * (1 - a[..., None]), 0, 255).astype(np.uint8)
@@ -94,43 +104,53 @@ def walk_track(n_frames, fps=24, period=None, stride=None):
         yield f, pose.at(mot, 'side', p), x, mirror
 
 
+def _encode(frames_iter, path, size, fps):
+    ff = '/opt/instinct/media/bin/ffmpeg'
+    pr = subprocess.Popen([ff, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                           '-s', '%dx%d' % size, '-r', str(fps), '-i', '-',
+                           '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'veryfast', path],
+                          stdin=subprocess.PIPE)
+    for im in frames_iter:
+        pr.stdin.write(im.tobytes())
+    pr.stdin.close(); pr.wait()
+    return path
+
+
 def shot(seconds=10.0, fps=24, name='girl_engine_walk'):
+    """two shots, hard cut: walk right, then walk left. No flip, no drawn turn."""
     setup()
     bg = np.array(Image.open(BG).convert('RGB'))
     R = ref_for(bg)
     mot = motion.load('walk_slow')
-    period = mot['period_s']              # his walk at its own cadence, not sped up
-    stride = STRIDE
-    per_sec = stride * R['hpx'] / period
-    n = int(seconds * fps)
-    half = n // 2
-    path = os.path.join(OUT, name + '.mp4')
+    period = mot['period_s']
+    per_sec = STRIDE * R['hpx'] / period
+    n = int(seconds * fps) // 2
+    x0 = R['pelvis_x']
+    x1 = x0 + per_sec * (n / fps)
+
+    def leg(x_from, direction, mirror):
+        for f in range(n):
+            x = x_from + direction * per_sec * (f / fps)
+            yield frame(bg, pose.at(mot, 'side', ((f / fps) / period) % 1.0), x, R=R, mirror=mirror)
+
+    size = (bg.shape[1], bg.shape[0])
+    pa = _encode(leg(x0, +1, False), os.path.join(OUT, name + '_1_right.mp4'), size, fps)
+    pb = _encode(leg(x1, -1, True), os.path.join(OUT, name + '_2_left.mp4'), size, fps)
     ff = '/opt/instinct/media/bin/ffmpeg'
-    pr = subprocess.Popen([ff, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                           '-s', '%dx%d' % (bg.shape[1], bg.shape[0]), '-r', str(fps), '-i', '-',
-                           '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'veryfast', path],
-                          stdin=subprocess.PIPE)
-    stills = {}
-    x_mid = R['pelvis_x'] + per_sec * (half / fps)
-    for f in range(n):
-        if f < half:                      # out from the reference position, facing right
-            x = R['pelvis_x'] + per_sec * (f / fps)
-            mirror, p = False, ((f / fps) / period) % 1.0
-        else:                             # back to the reference position, facing left
-            x = x_mid - per_sec * ((f - half) / fps)
-            mirror, p = True, (((f - half) / fps) / period) % 1.0
-        img = frame(bg, pose.at(mot, 'side', p), x, R=R, mirror=mirror)
-        pr.stdin.write(img.tobytes())
-        if f in (6, half // 2, half + 6, n - 8):
-            stills[f] = img.copy()
-    pr.stdin.close(); pr.wait()
-    keys = sorted(stills)
-    small = [cv2.resize(stills[k], (1024, 578), interpolation=cv2.INTER_AREA) for k in keys]
-    sheet = np.vstack([np.hstack(small[i:i + 2]) for i in range(0, len(small), 2)])
+    lst = os.path.join(OUT, '_concat.txt')
+    open(lst, 'w').write('file %s\nfile %s\n' % (pa, pb))
+    both = os.path.join(OUT, name + '.mp4')
+    subprocess.run([ff, '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', both], check=True)
+    # stills: one from each shot
+    bg2 = bg
+    st = [frame(bg2, pose.at(mot, 'side', 0.15), x0 + per_sec * 1.5, R=R, mirror=False),
+          frame(bg2, pose.at(mot, 'side', 0.15), x1 - per_sec * 1.5, R=R, mirror=True)]
+    sheet = np.vstack([np.hstack([cv2.resize(i, (1024, 578), interpolation=cv2.INTER_AREA) for i in st])])
     Image.fromarray(sheet).save(os.path.join(OUT, name + '_stills.png'))
-    print(path)
+    print(both)
+    print(pa); print(pb)
     print(os.path.join(OUT, name + '_stills.png'))
-    print('stride %.4f H/period, travel %.1f px/s' % (stride, per_sec))
+    print('stride %.4f H/period, travel %.1f px/s' % (STRIDE, per_sec))
 
 
 def calib():

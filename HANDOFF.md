@@ -148,3 +148,19 @@ every cycle. `qanaa_girl_shot.py` uses the measured stride.
 
 **Still rough:** her limbs are the engine's slim tubes, so the pyjama reads tighter than his drawing;
 the head layer carries no mouth; the hair is his wig mass, drawn as a solid shape with the head.
+
+### After the ten-second pass (Dec 28 15:00)
+
+- `tools/qanaa_girl_mouth.py` writes `characters/slim/head_girl/{front,side,back}_mouth_{closed,half,open}.png`
+  on the head layer's own canvas, which is where `head.py` looks for a mouth. Closed at rest is a
+  small dark lens in his mouth family (ink 26,20,16 / dark 54,33,26), no pink, no red; sized off her
+  own face box (width 0.175 of the face, height 0.055 closed / 0.16 half / 0.30 open). Data files only.
+- `tools/qanaa_stride.py` measures the stride off each motion file's planted foot and writes
+  `motions/_stride.json` (a new sidecar; no existing motion file is edited). Measured:
+  walk_slow 0.4463 H/cycle, run 0.6596 H/cycle. run.py's 0.4185 is 6.2% short of walk_slow and
+  10.6% short of 0.4185 x solve.SCALE (0.4654); the planted foot slides ~0.03-0.045 H per cycle.
+- `qanaa_girl_shot.py shot` now renders **two shots joined by a hard cut**: shot 1 walks right from
+  the reference position, shot 2 walks left from where shot 1 ended. No mirror flip inside a shot
+  and no drawn turn. A mirror about the canvas centre only keeps her at x if she is drawn at
+  w-1-x first - that bug put her on the wrong side of the room in the first ten seconds.
+- Open: her limbs are the engine's slim tubes, so the pyjama reads tighter than his baggy drawing.

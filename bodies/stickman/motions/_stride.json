@@ -1,0 +1,12 @@
+{
+ "_comment": "stride in H per cycle, measured off each motion file planted foot; run.py uses 0.4185, which is the pre-rescale body (x solve.SCALE 1.1120 = 0.4654)",
+ "solve_scale": 1.1119691119691117,
+ "legacy_constant": 0.4185,
+ "legacy_corrected": 0.4653590733590732,
+ "stride": {
+  "walk_slow": 0.4463,
+  "run": 0.6596,
+  "flight": 0.0035,
+  "sit_floor_v2": 0.0
+ }
+}
