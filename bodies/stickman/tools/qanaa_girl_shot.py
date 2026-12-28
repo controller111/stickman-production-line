@@ -195,9 +195,31 @@ def calib():
           % (100 * (st / span / 0.4185 - 1), st / span, st / span / 0.4185, solve.SCALE))
 
 
+def shot_single(seconds=10.0, fps=24, name='girl_engine_walk_single'):
+    """ten seconds, one direction, no cut: she crosses the room and passes the reference position"""
+    setup()
+    bg = np.array(Image.open(BG).convert('RGB'))
+    R = ref_for(bg)
+    mot = motion.load('walk_slow')
+    period = mot['period_s']
+    per_sec = STRIDE * R['hpx'] / period
+    n = int(seconds * fps)
+    travel = per_sec * (n / fps)
+    x0 = min(max(0.0, (bg.shape[1] - travel) / 2.0), bg.shape[1] - travel - R['hpx'] * 0.15)
+    def frames():
+        for f in range(n):
+            yield frame(bg, pose.at(mot, 'side', ((f / fps) / period) % 1.0), x0 + per_sec * (f / fps), R=R, mirror=False)
+    path = _encode(frames(), os.path.join(OUT, name + '.mp4'), (bg.shape[1], bg.shape[0]), fps)
+    still = frame(bg, pose.at(mot, 'side', 0.15), x0 + per_sec * (n / fps) * 0.5, R=R, mirror=False)
+    Image.fromarray(still).save(os.path.join(OUT, name + '_still.png'))
+    print(path, 'start x %.0f end x %.0f travel %.0f px' % (x0, x0 + travel, travel))
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'shot'
     if cmd == 'shot':
         shot()
+    elif cmd == 'single':
+        shot_single()
     elif cmd == 'calib':
         calib()
