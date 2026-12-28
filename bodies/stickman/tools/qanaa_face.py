@@ -161,6 +161,37 @@ def blink(n_frames, fps=24, at=None):
     return out
 
 
+def use(headlib, out, state):
+    """point the engine's head reader at one state directory, this frame"""
+    d = os.path.join(out, state)
+    crop = json.load(open(os.path.join(d, 'crop.json')))
+    headlib.DIR = d
+    headlib._c.clear()
+    for v, (cx, cy) in crop.items():
+        headlib.CROP[v] = (cx, cy, headlib.CROP[v][2], headlib.CROP[v][3])
+    return d
+
+
+def talk(n_frames, fps=24, rate=3.4, phase=0.0):
+    """the mouth state per frame while a line is being spoken: open, half, closed, off the beat"""
+    out = []
+    for i in range(n_frames):
+        t = (i / float(fps) + phase) * rate
+        s = math.sin(2 * math.pi * t)
+        out.append('talk_open' if s > 0.35 else ('talk_half' if s > -0.25 else 'open'))
+    return out
+
+
+def state_at(i, n_frames, fps=24, speaking=False, rate=3.4):
+    """which installed state a shot should read on frame i: a blink wins over the mouth"""
+    eyes = blink(n_frames, fps)[i]
+    if eyes != 'open':
+        return eyes
+    if speaking:
+        return talk(n_frames, fps, rate)[i]
+    return 'open'
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'states'
     if cmd == 'states':
@@ -176,6 +207,39 @@ def main():
         made, crop = install(out, hair=hair)
         print('wrote', len(made), 'states into', out)
         print('crop', crop)
+    elif cmd == 'demo':
+        import subprocess, cv2
+        import qanaa_girl_shot as S
+        from stickman import head as headlib, pose
+        from PIL import Image
+        name = sys.argv[2] if len(sys.argv) > 2 else 'girl'
+        out = os.path.join(ROOT, 'out', 'heads', name)
+        S.setup()
+        bg = np.array(Image.open(S.BG).convert('RGB'))
+        R = S.ref_for(bg)
+        O = pose.standing('front')
+        n, fps = 120, 24
+        seq = ['open'] + blink(n, fps)[34:42] + ['open']
+        strip = []
+        for st in seq:
+            use(headlib, out, st)
+            img = S.frame(bg, O, R['pelvis_x'], R=R)
+            h, x, y = int(R['hpx']), int(R['pelvis_x']), int(R['sole_y'])
+            strip.append(cv2.resize(img[y - h - int(h * .04):y - int(h * .68), x - int(h * .2):x + int(h * .2)], (240, 400)))
+        talk_strip = []
+        for st in ('open', 'talk_half', 'talk_open', 'talk_half', 'open'):
+            use(headlib, out, st)
+            img = S.frame(bg, O, R['pelvis_x'], R=R)
+            h, x, y = int(R['hpx']), int(R['pelvis_x']), int(R['sole_y'])
+            talk_strip.append(cv2.resize(img[y - h - int(h * .04):y - int(h * .68), x - int(h * .2):x + int(h * .2)], (240, 400)))
+        sheet = np.full((810, 240 * len(strip), 3), 245, np.uint8)
+        for i, t in enumerate(strip):
+            sheet[:400, i * 240:(i + 1) * 240] = t
+        for i, t in enumerate(talk_strip):
+            sheet[410:810, i * 240:(i + 1) * 240] = t
+        p = os.path.join(ROOT, 'out', 'qanaa', 'face_blink_strip_%s.png' % name)
+        Image.fromarray(sheet).save(p)
+        print('wrote', p, 'frames', seq)
     elif cmd == 'blink':
         n = int(sys.argv[2]) if len(sys.argv) > 2 else 96
         fps = int(sys.argv[3]) if len(sys.argv) > 3 else 24

@@ -187,5 +187,17 @@ the eyes and the mouth. Variable per video: the wig and the clothes.
 Checked with `out/qanaa/face_states_check.png`: side and front, with the wig and bald, in open, blink
 and talk-open. The wig is provably a layer: the bald renders are the same head with `hair=None`.
 
-Open: the shot tools do not switch states per frame yet - that wiring (blink + mouth envelope in
-`qanaa_girl_shot.py`) is the next step, and it is a caller change, not a head change.
+Per-frame states, for a shot to call (no engine edit):
+- `use(headlib, out, state)` points `headlib.DIR` at one state directory for the frame and clears the
+  cache. `state_at(i, n_frames, fps, speaking=)` returns the state a frame should read: a blink wins
+  over the mouth, and `talk()` gives the mouth envelope while a line is spoken.
+- `python tools/qanaa_face.py demo girl|bald` renders the blink and the mouth at film scale into
+  `out/qanaa/face_blink_strip_<name>.png`.
+
+Checked: `out/qanaa/face_blink_strip_girl.png` and `_bald.png` - open, half, closed, half, open, and the
+mouth opening, both characters, in the engine's own frame. Blink is four frames at 24 fps (167 ms) and
+lands at 0.33 and 0.71 of a clip.
+
+Known: the side base head carries an unfilled outline tab at the back of the head (`heads/square/base/side.png`);
+with hair it is covered, on the bald side view it reads as a small bracket. The side `ears` layer is empty.
+That is in the base asset, so it is left alone.
