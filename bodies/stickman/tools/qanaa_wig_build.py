@@ -168,7 +168,13 @@ def measure(im):
 def align_to_original(im, view):
     """the engine crops a fixed face-sized window from the head PNG, so the head has to sit where
     the preset's head sat: same canvas, content scaled to the old content width and put at its top-left"""
-    o = Image.open('/tmp/orig_%s.png' % view).convert('RGBA')
+    # the preset as the engine had it before this rebuild. Kept in the repo, not /tmp: a wiped
+    # temp dir used to make this silently return the image unchanged, which renders the head
+    # zoomed and clipped against the engine's fixed face window.
+    orig = os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'heads', 'square', 'girl', '_preset_%s.png' % view)
+    if not os.path.exists(orig):
+        orig = '/tmp/orig_%s.png' % view
+    o = Image.open(orig).convert('RGBA')
     if o.size != im.size:
         return im
     def bbox(x):
