@@ -95,6 +95,7 @@ def main():
     ap.add_argument('--no-face', action='store_true')
     ap.add_argument('--like-plate', action='store_true')
     ap.add_argument('--side-by-side', action='store_true')
+    ap.add_argument('--legs', action='store_true', help='draw the seated leg mass over the engine legs')
     a = ap.parse_args()
     if not a.no_face:
         F.apply()
@@ -103,6 +104,9 @@ def main():
     else:
         O = pose.at(motion.load(a.motion), 'side', a.phase)
     img, al = Q.render_rgba(O, a.mouth)
+    if a.legs:
+        import qanaa_legs
+        img, al = qanaa_legs.seated(img, al, O, Q.HPX * Q.SS, (img.shape[1] / 2.0, img.shape[0] * 0.88), Q.PYJ)
     m = measure(img, al)
     print(json.dumps(m))
     if a.plain:
