@@ -13,7 +13,7 @@ import qanaa_heads as Q
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), 'out', 'qanaa', 'wig_compare.png')
-REF = '/downloads/1000275983-398e1808-890528c0.jpg'
+REF = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'films', 'qanaa', 'assets', 'source', 'card_wig_ref.jpg')
 THIRDS = {'front': (0, 683), 'side': (683, 1366), 'back': (1366, 2048)}
 HIS_FACE_BACK = (1606, 190, 1850, 523)
 

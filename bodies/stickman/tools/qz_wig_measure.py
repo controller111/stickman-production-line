@@ -1,3 +1,4 @@
+import os
 import numpy as np, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
@@ -23,7 +24,7 @@ def line(v, b):
         v, sk, ha, (ha[2] - ha[0]) / fw, (sk[1] - ha[1]) / fh, (ha[3] - sk[3]) / fh))
 
 
-ref = Image.open('/downloads/1000275983-398e1808-890528c0.jpg')
+ref = Image.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'films', 'qanaa', 'assets', 'source', 'card_wig_ref.jpg'))
 print('HIS new reference')
 for i, (x0, x1) in enumerate([(0, 683), (683, 1366), (1366, 2048)]):
     line(['front', 'side', 'back'][i], boxes(ref.crop((x0, 0, x1, ref.height))))

@@ -18,7 +18,7 @@ import qanaa_heads as Q
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'out', 'qanaa')
-REF = '/downloads/1000275983-398e1808-890528c0.jpg'
+REF = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'films', 'qanaa', 'assets', 'source', 'card_wig_ref.jpg')
 DST = os.path.join(ROOT, 'characters', 'slim', 'head_girl')
 THIRDS = {'front': (0, 683), 'side': (683, 1366), 'back': (1366, 2048)}
 HIS_FACE_BACK = (1606, 190, 1850, 523)
