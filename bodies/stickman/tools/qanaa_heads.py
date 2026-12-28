@@ -321,6 +321,7 @@ def _face_box(im):
 
 
 WIG_SVG = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_svg')
+CORRECT = {'front': (0.84, 1.0, 0.0), 'side': (0.95, 0.92, 0.10)}
 HIS_FACE = {'front': (246.4, 300.8, 420.8, 460.8), 'side': (995.2, 281.6, 1160.0, 457.6)}
 
 
@@ -346,6 +347,14 @@ def hair_cut_layer(view):
     # his skin top under the fringe maps onto our face top, exactly as with the loose wig
     oy = ours['y0'] - (HIS_FACE[view][1] - box[1]) * sy if view != 'back' else HY - 0.24 * hh
     w, h = max(1, int(round(lay.width * sx / sup))), max(1, int(round(lay.height * sy / sup)))
+    # measured against his 10:29 sheet: hair width / face width, hair above and below the face.
+    # front came out 1.46 against his 1.22, side sat 0.13 face-heights high and its tail 0.24 too
+    # long, so the layer is scaled about the crown anchor and the side view dropped to his line.
+    k, ky, dy = CORRECT.get(view, (1.0, 1.0, 0.0))
+    if k != 1.0 or ky != 1.0:
+        w, h = max(1, int(round(w * k))), max(1, int(round(h * ky)))
+        ox = oursx + (ox - oursx) * k
+    oy += dy * ours['h']
     big = lay.resize((w, h), Image.LANCZOS)
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     out.alpha_composite(big, (int(round(ox)), int(round(oy))))
