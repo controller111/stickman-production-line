@@ -41,7 +41,7 @@ MOUTH_DEEP = (34, 22, 18)
 # c is the centre of the mouth HE drew on that plate, and mw/oh are the size of it: the animated
 # mouth is never smaller than his, so the shot cannot jump against the static plates beside it
 PATCH = {
-    15: dict(clear=[(884, 522), (1000, 540), (982, 606), (886, 610)], c=(934, 575), mw=100, oh=72),
+    15: dict(clear=[(884, 522), (1000, 540), (982, 606), (886, 610)], c=(934, 573), mw=100, oh=68),
     3:  dict(clear=[(886, 526), (958, 536), (952, 606), (896, 604)], c=(926, 573), mw=70, oh=70),
 }
 
