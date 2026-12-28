@@ -234,7 +234,12 @@ def main():
         os.makedirs(DST, exist_ok=True)
         hx0, hy0, hx1, hy1 = Q.HEAD[view]
         f = REF_FACE_W / float(hx1 - hx0)
-        full = align_to_original(head(view).convert('RGBA'), view)
+        # the back has no face: its whole content is hair, so aligning content width to the old
+        # preset (whose back hair was 1.34 face-widths across) would scale the corrected 1.07
+        # straight back up. The canvas is already the preset's frame, so it goes out as drawn.
+        full = head(view).convert('RGBA')
+        if view != 'back':
+            full = align_to_original(full, view)
         preset = os.path.join(os.path.dirname(os.path.dirname(ROOT)), 'heads', 'square', 'girl')
         os.makedirs(preset, exist_ok=True)
         full.save(os.path.join(preset, view + '.png'))

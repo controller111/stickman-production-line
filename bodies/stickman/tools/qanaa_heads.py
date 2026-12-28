@@ -321,7 +321,11 @@ def _face_box(im):
 
 
 WIG_SVG = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_svg')
-CORRECT = {'front': (0.707, 1.0, 0.035), 'side': (0.95, 0.92, 0.10)}
+CORRECT = {'front': (0.707, 1.0, 0.035), 'side': (0.95, 0.92, 0.10),
+           # back: his vector back is a round mass with a short tail. At 1.0 it came out 1.34
+           # face-widths across against his own 1.07, i.e. a helmet over her shoulders, and it sat
+           # 0.11 face-heights too high. 0.80 puts it at 1.07 and dy drops the crown to his line.
+           'back': (0.80, 0.80, 0.11)}
 HIS_FACE = {'front': (246.4, 300.8, 420.8, 460.8), 'side': (995.2, 281.6, 1160.0, 457.6)}
 
 
