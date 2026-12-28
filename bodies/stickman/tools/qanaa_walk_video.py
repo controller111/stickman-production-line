@@ -20,8 +20,8 @@ OUT = os.path.join(Q.ROOT, 'out', 'qanaa')
 FPS = 24
 Q.SS = 1                    # render straight at 1280x720
 Q.OW, Q.OH = 1280, 720
-T_STAND0, T_WALK0, T_WALK1, T_END = 0.0, 2.2, 10.2, 15.0
-X0 = 1210.0
+T_STAND0, T_WALK0, T_WALK1, T_END = 0.0, 2.2, 8.53, 13.9
+X0 = 270.0
 GROUND = Q.GROUND
 
 
@@ -50,10 +50,10 @@ def main():
             O = pose.standing('side')
         elif t < T_WALK1:
             u = t - T_WALK0
-            x = X0 - v * u
+            x = X0 + v * u
             O = pose.at(mot, 'side', (u / mot['period_s']) % 1.0)
         else:
-            x = X0 - v * (T_WALK1 - T_WALK0)
+            x = X0 + v * (T_WALK1 - T_WALK0)
             O = pose.standing('side')
         key = 'stand' if (t < T_WALK0 or t >= T_WALK1) else None
         if key and key in cache:
@@ -65,7 +65,7 @@ def main():
         Q.stamp(bg, img, a, x, GROUND)
         fr = bg if bg.shape[1] == Q.OW else cv2.resize(bg, (Q.OW, Q.OH), interpolation=cv2.INTER_AREA)
         p.stdin.write(fr.tobytes())
-        for tag, tt in (('start', 0.9), ('quarter', 4.2), ('mid', 7.0), ('end', 14.6)):
+        for tag, tt in (('start', 0.9), ('quarter', 3.8), ('mid', 5.6), ('end', 13.4)):
             if abs(t - tt) < 0.5 / FPS:
                 frames[tag] = fr[:, :, ::-1].copy()
     p.stdin.close(); p.wait()

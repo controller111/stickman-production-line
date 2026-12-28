@@ -239,24 +239,22 @@ def hair_layer(kind, view):
     ds = ImageDraw.Draw(st)
     sw = max(2, int(round(0.007 * hw * SS)))
     if kind == 'long' and view in HAIR_SHAPE:
-        # strands follow the traced shape: one per column band, from just under the top edge
-        # down to just above the bottom edge, bowed slightly
+        # no interior stripes: flat paint, with only short soft strokes at the tips
         solid = (a > 128)
         xs = np.where(solid.any(axis=0))[0]
         if len(xs):
             x0, x1 = xs.min(), xs.max()
-            for k in range(1, 8):
-                cx = int(x0 + (x1 - x0) * k / 8.0)
+            for k in (2, 4, 6, 8):
+                cx = int(x0 + (x1 - x0) * k / 10.0)
                 col = np.where(solid[:, cx])[0]
-                if len(col) < 0.25 * H * SS:
+                if len(col) == 0:
                     continue
-                ty, by = col.min(), col.max()
-                if by - ty < 0.22 * H * SS:
+                by = col.max()
+                if by - col.min() < 0.30 * H * SS:
                     continue
-                pad = (by - ty) * 0.10
-                bow = (x1 - x0) * 0.012
-                pts = [(cx, ty + pad), (cx + bow, (ty + by) / 2.0), (cx, by - pad)]
-                ds.line(pts, fill=HAIR_HI + (235,), width=sw, joint='curve')
+                ln = 0.05 * H * SS
+                ds.line([(cx - ln * 0.25, by - ln), (cx + ln * 0.15, by - ln * 0.2)],
+                        fill=HAIR_HI + (150,), width=max(2, sw // 2))
     else:
         for pts in STRANDS[kind][view]:
             q = _spline([(HX + x * hw, HY + y * hh) for (x, y) in pts], 18, closed=False)
