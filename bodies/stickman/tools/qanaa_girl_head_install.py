@@ -16,14 +16,15 @@ SRC = os.path.join(REPO, 'heads', 'square', 'girl')
 DST = os.path.join(ROOT, 'characters', 'slim', 'head_girl')
 SPEC = json.load(open(os.path.join(ROOT, 'characters', 'slim', 'spec.json')))
 REF_FACE_W = 276.0
-HEAD_W = 360.0
+from qanaa_heads import HEAD as _HEAD
 
 
 def install():
     os.makedirs(DST, exist_ok=True)
-    f = REF_FACE_W / HEAD_W
     crop = {}
     for view in ('front', 'side', 'back'):
+        x0, y0, x1, y1 = _HEAD[view]
+        f = REF_FACE_W / float(x1 - x0)
         im = Image.open(os.path.join(SRC, view + '.png')).convert('RGBA')
         im = im.resize((max(1, int(round(im.width * f))), max(1, int(round(im.height * f)))), Image.LANCZOS)
         im.save(os.path.join(DST, view + '_head.png'))
