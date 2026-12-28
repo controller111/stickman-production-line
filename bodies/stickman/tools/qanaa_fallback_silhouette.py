@@ -13,18 +13,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from stickman import pose, draw, head as headlib, pose as P
 from stickman.draw import SPEC
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import qanaa_hair
 
 A = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'adopted_head')
 BARE = os.path.join(A, 'bare')
 WIG = os.path.join(ROOT, 'films', 'qanaa', 'assets', 'wig_ref')
 OUT = os.path.join(ROOT, 'out', 'qanaa')
-# view -> (cut in wig_ref, scale, offset in head px from the head's alpha-box top-left)
-# side y: his figure arrived as -476.4, which lifts the hair a whole head above the skull; read as
-# -47.64 it lands where the old side fit sat (-47.0), which is the anchor he checked against.
-HAIR = {
-    'front': ('front.png', 1.16, (-75.4, -79.0)),
-    'side': ('wig_ref_side_hi.png', 0.5900, (-98.8, -47.64)),
-}
 DRAWN_MOUTH = (0.489, 0.727, 0.544, 0.757)
 W, H, SS, HPX = 900, 1000, 2, 640
 
@@ -61,6 +56,17 @@ def head_place(view, origin, hpx):
     return tl, k, img.shape[:2]
 
 
+def only_hair(hair):
+    """his front cut carries a second, detached piece - 93 px at (256,329), the little mouth from
+    his reference that came along with the cut. A no-face render keeps only the hair."""
+    hb = np.array(hair)
+    m = (hb[..., 3] > 128).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    keep = 1 + int(np.argmax(st[1:, 4]))
+    hb[..., 3] = np.where(lab == keep, hb[..., 3], 0)
+    return Image.fromarray(hb)
+
+
 def render(view):
     bare_layers()
     headlib.DIR = BARE
@@ -69,21 +75,9 @@ def render(view):
     origin = (W * SS / 2, (H - 40) * SS)
     draw.character(img, pose.standing(view), 'base', origin, HPX * SS, 'closed')
     tl, k, hshape = head_place(view, origin, HPX * SS)
-    hair_file, hair_scale, hair_off = HAIR[view]
-    hair = Image.open(os.path.join(WIG, hair_file)).convert('RGBA')
-    # his front hair cut carries a second, detached piece - 93 px at (256,329), the little mouth
-    # from his reference that came along with the cut. A no-face render keeps only the hair.
-    if view == 'front':
-        hb = np.array(hair)
-        m = (hb[..., 3] > 128).astype(np.uint8)
-        n, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
-        keep = 1 + int(np.argmax(st[1:, 4]))
-        hb[..., 3] = np.where(lab == keep, hb[..., 3], 0)
-        hair = Image.fromarray(hb)
-    s = hair_scale * k
-    hw, hh = int(round(hair.width * s)), int(round(hair.height * s))
-    hair = hair.resize((hw, hh), Image.LANCZOS)
-    hx = int(round(tl[0] + hair_off[0] * k)); hy = int(round(tl[1] + hair_off[1] * k))
+    hair, dx, dy, _ = qanaa_hair.fit(view, 452, 424, extra=k,
+                                     prep=only_hair if view == 'front' else None)
+    hx = int(round(tl[0] + dx)); hy = int(round(tl[1] + dy))
     cv = Image.fromarray(img).convert('RGBA')
     cv.alpha_composite(hair, (hx, hy))
     out = np.array(cv.convert('RGB'))
