@@ -7,7 +7,7 @@ in characters/slim/head/front_head.png is 276 px wide, so the girl's 360 px head
 neck point in heads/square/girl/*.json.
 """
 import os, json
-import numpy as np
+import numpy as np, cv2
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +27,10 @@ def install():
         f = REF_FACE_W / float(x1 - x0)
         im = Image.open(os.path.join(SRC, view + '.png')).convert('RGBA')
         im = im.resize((max(1, int(round(im.width * f))), max(1, int(round(im.height * f)))), Image.LANCZOS)
+        # the sheet cut leaves a thin key-coloured fringe on the edge; erode the alpha by a pixel
+        arr = np.array(im)
+        arr[..., 3] = cv2.erode(arr[..., 3], np.ones((3, 3), np.uint8), iterations=1)
+        im = Image.fromarray(arr)
         im.save(os.path.join(DST, view + '_head.png'))
         neck = json.load(open(os.path.join(SRC, view + '.json')))['neck']
         px, py = SPEC['head_pivot_px'][view]

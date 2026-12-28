@@ -105,7 +105,15 @@ def base_layer(view):
         for i in range(1, n):
             x, y, w_, h_, area = st[i]
             if 0.20 * hh < h_ < 0.55 * hh and w_ < 0.35 * hw and (x + w_ / 2.0) < HX + 0.55 * hw and y > HY + 0.25 * hh:
-                arr[y:y + h_, x:x + w_][dark[y:y + h_, x:x + w_] > 0] = SKIN + (255,)
+                # the ear sits behind the hair on his sheet: the ear's outline and the skin inside it
+                # are filled with skin, so the face is one continuous slab and the wig edge sits on it
+                m = (lab == i).astype(np.uint8)
+                cnt = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
+                ear = np.zeros_like(m)
+                cv2.drawContours(ear, cnt, -1, 1, -1)
+                ear = cv2.dilate(ear, np.ones((5, 5), np.uint8))
+                sel = (ear > 0) & (arr[..., 3] > 0)
+                arr[sel] = SKIN + (255,)
                 print('  side ear erased at', x, y, w_, h_)
         out = Image.fromarray(arr)
     return out
