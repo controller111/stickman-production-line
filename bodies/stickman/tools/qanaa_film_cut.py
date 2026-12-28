@@ -50,7 +50,19 @@ def crop_for(n, t, move):
     return x0, y0, x0 + w, y0 + h
 
 
+def shots_from(path):
+    """re-timing lives in data, not in this file: a JSON list of [plate, seconds, move]"""
+    import json
+    return [tuple(x) for x in json.load(open(path))]
+
+
 def main():
+    global SHOTS, OUT
+    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
+        SHOTS = shots_from(sys.argv[1])
+        print('shots from', sys.argv[1], len(SHOTS))
+    if len(sys.argv) > 2:
+        OUT = sys.argv[2]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     ff = '/opt/instinct/media/bin/ffmpeg'
     p = subprocess.Popen([ff, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
