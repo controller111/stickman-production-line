@@ -164,3 +164,28 @@ the head layer carries no mouth; the hair is his wig mass, drawn as a solid shap
   and no drawn turn. A mirror about the canvas centre only keeps her at x if she is drawn at
   w-1-x first - that bug put her on the wrong side of the room in the first ten seconds.
 - Open: her limbs are the engine's slim tubes, so the pyjama reads tighter than his baggy drawing.
+
+### The face, and the head as layers (Dec 28 15:36)
+
+The head is now a composition, not a character. Fixed on every video: the square base head, its ears,
+the eyes and the mouth. Variable per video: the wig and the clothes.
+
+`tools/qanaa_face.py` (new, no engine file edited):
+- `head(view, hair=..., eyes=..., mouth=..., brows=...)` composes base + [hair] + ears + eyes + brows
+  + mouth on the layer's own canvas. `hair` is `'wig'` (his vector, through `qanaa_heads.hair_cut_layer`),
+  `'long'`, `'short'`, or `None` for the bald head.
+- `install(out, hair=...)` writes one head per named state (`open`, `blink`, `blink_half`, `talk_open`,
+  `talk_half`, `sad`, `laugh`, `cry`) into `<out>/<state>/<view>_head.png` + `crop.json`.
+  A shot points `headlib.DIR` at a state directory and sets `headlib.CROP` from `crop.json`.
+- Scale: `f = 276 / face width` of the base layer (the engine's own head layer is 276 px across the face;
+  `H._face_box` takes the widest single row so the ear tabs do not count).
+- `NECK_DROP` per view (front 2, side 30, back 18 layer px): the base head's neck point sits above the
+  collar and left an orange column under the chin; the drop puts his chin line back on the collar.
+- `blink(n_frames)` returns the eye state per frame: two or three frames at the line, two blinks, off
+  the metronome.
+
+Checked with `out/qanaa/face_states_check.png`: side and front, with the wig and bald, in open, blink
+and talk-open. The wig is provably a layer: the bald renders are the same head with `hair=None`.
+
+Open: the shot tools do not switch states per frame yet - that wiring (blink + mouth envelope in
+`qanaa_girl_shot.py`) is the next step, and it is a caller change, not a head change.
