@@ -159,7 +159,7 @@ def split_pieces(img):
     return out[0], org[0], out[1], org[1]
 
 
-def fit_parts(view, head_w, head_h, extra=1.0):
+def fit_parts(view, head_w, head_h, extra=1.0, face_box=None):
     """like fit(), but for the front view also returns the long lock as its own image and offset,
     in the same head pixels, so the caller can put it behind the head.
 
@@ -178,6 +178,8 @@ def fit_parts(view, head_w, head_h, extra=1.0):
     m2 = place(mass)
     mx = dx + morg[0] * k
     my = dy + morg[1] * k
+    if face_box is not None:
+        m2 = trim_hairline(m2, face_box, (mx, my))
     l2 = None
     lx = ly = 0.0
     if lock is not None:
@@ -185,3 +187,52 @@ def fit_parts(view, head_w, head_h, extra=1.0):
         lx = dx + lorg[0] * k
         ly = dy + lorg[1] * k
     return m2, mx, my, l2, lx, ly, trimmed
+
+
+# his card cell 1's hairline, measured off the card: the depth of the hair's lower edge below the
+# top of the face box, as a fraction of the face width, at the centre and at 15% either side of it.
+# His fringe is parted in the middle - open at the centre, falling away over the temples - which is
+# what frames his face; ours came down over the middle of the forehead instead.
+HAIRLINE = [(0.0, 0.107), (0.15, 0.256), (0.5, 0.256)]
+
+
+def hairline_depth(u):
+    """the depth his hairline sits at, u being the distance from the face's centre as a fraction
+    of the face width, negative to the left"""
+    a = abs(u)
+    if a <= HAIRLINE[0][0]:
+        return HAIRLINE[0][1]
+    for (u0, d0), (u1, d1) in zip(HAIRLINE, HAIRLINE[1:]):
+        if a <= u1:
+            t = (a - u0) / (u1 - u0)
+            return d0 + (d1 - d0) * t
+    return HAIRLINE[-1][1]
+
+
+def trim_hairline(img, face_box, origin, feather=3):
+    """trim the fringe's lower edge to his hairline curve, and nothing else.
+
+    face_box is (x0, y0, w, h) and origin is where img's top-left sits, both in head pixels.
+    Only columns inside the face are touched; outside them his painted silhouette is left alone."""
+    a = np.array(img.convert('RGBA'))
+    fx0, fy0, fw, fh = face_box
+    ox, oy = origin
+    cx = fx0 + fw / 2.0
+    al = a[..., 3].astype(np.float32)
+    H, W = al.shape
+    for xi in range(W):
+        head_x = ox + xi
+        u = (head_x - cx) / fw
+        if abs(u) > 0.5:
+            continue
+        ty = fy0 + hairline_depth(u) * fw
+        yi = ty - oy
+        lo = int(np.floor(yi))
+        for y in range(max(0, lo), H):
+            if y >= lo + feather:
+                al[y, xi] = 0.0
+            elif y >= lo:
+                t = (y - lo + 1) / float(feather)
+                al[y, xi] = al[y, xi] * (1.0 - t)
+    a[..., 3] = np.clip(al, 0, 255).astype(np.uint8)
+    return Image.fromarray(a)
