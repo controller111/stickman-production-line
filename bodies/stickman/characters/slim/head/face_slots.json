@@ -117,7 +117,7 @@
    "layers": [
     {
      "name": "eyes",
-     "file": "side_eye_his.png",
+     "file": "side_eye_3views.png",
      "slot": [
       0.8618,
       0.6179
@@ -129,7 +129,7 @@
      ],
      "scale": 1.0,
      "blink": "squash",
-     "note": "his 3-view side cell (girl_head_3views.jpg cell 2): eye centre 0.875, 0.621 of his side face box, width 0.058 of it. Art stays the feature sheet side eye."
+     "note": "his own side eye from girl_head_3views.jpg cell 2: a solid black oval, 0.058 of the side face box wide and 0.204 tall, centre 0.875, 0.621"
     },
     {
      "name": "brow",
