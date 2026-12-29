@@ -129,11 +129,9 @@ def head_layer(view, base):
     x0, y0, x1, y1 = AH.head_box(view)
     cv = Image.new('RGBA', (base.width + 2 * PAD, base.height + 2 * PAD), (0, 0, 0, 0))
     cv.alpha_composite(base, (PAD, PAD))
-    face = None
-    if view == 'front':
-        # our face box in head pixels: the square between the ears, top of the face to the chin
-        face = (38.0, 14.0, 384.0, 386.0)
-    hair, dx, dy, lock, lx, ly, trimmed = qanaa_hair.fit_parts(view, x1 - x0, y1 - y0, face_box=face)
+    # the fringe trim to his hairline curve is parked, not in use: on our face box his fractions
+    # leave a bald forehead. His cut is placed exactly as it was, with the lock behind the head.
+    hair, dx, dy, lock, lx, ly, trimmed = qanaa_hair.fit_parts(view, x1 - x0, y1 - y0)
     # his long lock hangs behind the head: drawn first, so its cut top edge is hidden by the head
     # and it reads as one mass with the hair above instead of a brown shape stuck on the cheek
     if lock is not None:
