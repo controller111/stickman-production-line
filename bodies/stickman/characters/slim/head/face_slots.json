@@ -119,6 +119,57 @@
      "name": "eyes",
      "file": "side_eye_his.png",
      "slot": [
+      0.8618,
+      0.6179
+     ],
+     "width": 25.3,
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "scale": 1.0,
+     "blink": "squash",
+     "note": "his 3-view side cell (girl_head_3views.jpg cell 2): eye centre 0.875, 0.621 of his side face box, width 0.058 of it. Art stays the feature sheet side eye."
+    },
+    {
+     "name": "brow",
+     "file": "side_brow_his.png",
+     "slot": [
+      0.8419,
+      0.5495
+     ],
+     "width": 60.0,
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "scale": 1.0,
+     "note": "no brow in his 3-view side; placed from the feature sheet side cell side_r5c2, where the brow centre is 11 px left and 36 px above the eye, scaled by 25.3/31"
+    },
+    {
+     "name": "mouth",
+     "file": "side_mouth_{state}.png",
+     "slot": [
+      0.8454,
+      0.8841
+     ],
+     "width": 20.2,
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "scale": 1.0,
+     "soften": 0.6,
+     "note": "his 3-view side cell: mouth centre 0.858, 0.897 of his side face box",
+     "drop_skin": true,
+     "drop_white": true
+    }
+   ],
+   "_previous_side_layers": [
+    {
+     "name": "eyes",
+     "file": "side_eye_his.png",
+     "slot": [
       0.705,
       0.53
      ],
@@ -164,7 +215,14 @@
      "drop_skin": true,
      "drop_white": true
     }
-   ]
+   ],
+   "face_box_3views": [
+    8,
+    10,
+    437,
+    409
+   ],
+   "ear_note": "his 3-view ear centre is 0.351, 0.635 of his side face box; the ear drawn on our side head sits at 0.329, 0.616, about 10 px off, and is part of the head art"
   },
   "back": {
    "cover_drawn": null,

@@ -166,6 +166,34 @@ def main():
                 b = [p for p in g if p['fill'].upper() == '#6B3410'
                      and (p['bb'][2] - p['bb'][0]) >= 0.22 * cw]
                 e = [p for p in g if p not in b]
+                # a brown piece that lies inside the brow's own ink is part of the brow, however
+                # narrow it is. Without this the brow's inner tips went into the eyes file and
+                # were drawn a second time at the eye's scale, which reads as a torn brow.
+                if b and e:
+                    fills = {}
+                    for p in b:
+                        fills.setdefault(p['fill'], []).append(p['d'])
+                    probe, pbox = render(fills, 'probe_brow')
+                    bmask = probe[..., 3] > 0
+                    moved = []
+                    for p in list(e):
+                        if p['fill'].upper() != '#6B3410':
+                            continue
+                        pcrop, pbox2 = render({p['fill']: [p['d']]}, 'probe_piece')
+                        pm = pcrop[..., 3] > 0
+                        ox, oy = pbox2[0] - pbox[0], pbox2[1] - pbox[1]
+                        tot = int(pm.sum())
+                        if tot == 0:
+                            continue
+                        inside = 0
+                        for yy, xx in zip(*np.where(pm)):
+                            by, bx = yy + oy, xx + ox
+                            if 0 <= by < bmask.shape[0] and 0 <= bx < bmask.shape[1] and bmask[by, bx]:
+                                inside += 1
+                        if inside / tot > 0.85:
+                            moved.append(p)
+                    for p in moved:
+                        e.remove(p); b.append(p)
                 return b, e
 
             if len(groups) == 1:
