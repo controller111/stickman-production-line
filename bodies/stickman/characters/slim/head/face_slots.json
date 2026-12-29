@@ -24,10 +24,10 @@
      "name": "eyes",
      "file": "front_eyes.png",
      "slot": [
-      0.5011,
-      0.669
+      0.5,
+      0.5707
      ],
-     "width": 192.3,
+     "width": 192.2,
      "pivot": [
       0.5,
       0.5
@@ -39,10 +39,10 @@
      "name": "brow",
      "file": null,
      "slot": [
-      0.5011,
-      0.62
+      0.4957,
+      0.5049
      ],
-     "width": 227.9,
+     "width": 228.0,
      "pivot": [
       0.5,
       0.5
@@ -53,17 +53,64 @@
      "name": "mouth",
      "file": "front_mouth_{state}.png",
      "slot": [
-      0.5011,
-      0.859
+      0.5,
+      0.8204
      ],
-     "width": 80.8,
+     "width": 80.9,
      "pivot": [
       0.5,
       0.5
      ],
      "scale": 1.0
     }
-   ]
+   ],
+   "_previous_front_features_v2": {
+    "layers": [
+     {
+      "name": "eyes",
+      "file": "front_eyes.png",
+      "slot": [
+       0.5011,
+       0.669
+      ],
+      "width": 192.3,
+      "pivot": [
+       0.5,
+       0.5
+      ],
+      "scale": 1.0,
+      "blink": "squash"
+     },
+     {
+      "name": "brow",
+      "file": null,
+      "slot": [
+       0.5011,
+       0.62
+      ],
+      "width": 227.9,
+      "pivot": [
+       0.5,
+       0.5
+      ],
+      "scale": 1.0
+     },
+     {
+      "name": "mouth",
+      "file": "front_mouth_{state}.png",
+      "slot": [
+       0.5011,
+       0.859
+      ],
+      "width": 80.8,
+      "pivot": [
+       0.5,
+       0.5
+      ],
+      "scale": 1.0
+     }
+    ]
+   }
   },
   "side": {
    "cover_drawn": null,
@@ -127,9 +174,9 @@
  "film": {
   "_units": "placement the film uses when it acts an expression: all in head-box fractions or head pixels, so the film carries no numbers of its own",
   "angry_cell": "front_r2c1",
-  "angry_eye_x": 0.5011,
-  "angry_eye_line": 0.669,
-  "eyes_width": 192.3,
+  "angry_eye_x": 0.5,
+  "angry_eye_line": 0.5707,
+  "eyes_width": 192.2,
   "brow_press_px": 12.0,
   "brow_release_px": 4.0,
   "eye_squash": 0.16,
@@ -173,5 +220,44 @@
     91.8
    ]
   ]
+ },
+ "face_map": {
+  "_units": "his angry cell measured inside its own face box, mapped onto our face box: [x fraction of the face box width, y fraction of the face box height, width fraction of the face box width]. Every face layer takes its own numbers from its own ink box; nothing is scaled by another layer.",
+  "face_box": [
+   38,
+   45,
+   383,
+   351
+  ],
+  "head_alpha_box": [
+   0,
+   3,
+   459,
+   407
+  ],
+  "cell": "front_r2c1",
+  "cell_face_box": [
+   149,
+   499,
+   289,
+   190
+  ],
+  "layers": {
+   "brow": [
+    0.4948,
+    0.4658,
+    0.5952
+   ],
+   "eyes": [
+    0.5,
+    0.5421,
+    0.5017
+   ],
+   "mouth": [
+    0.5,
+    0.8316,
+    0.2111
+   ]
+  }
  }
 }

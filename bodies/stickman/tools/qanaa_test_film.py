@@ -49,35 +49,36 @@ FILM = SLOTS['film']
 ANGRY_CELL = FILM['angry_cell']
 EYES_SLOT = (FILM['angry_eye_x'], FILM['angry_eye_line'])
 EYES_W = FILM['eyes_width']
+FMAP = SLOTS['face_map']
 CROP0 = {v: tuple(headlib.CROP[v]) for v in ('front', 'side', 'back')}
 
 
 def angry_head(brow_dy=0.0, eye_squash=1.0, eye_dy=0.0):
     """the bare front head with his angry cell's brow, eyes and mouth on it.
 
-    brow_dy presses the brow down, eye_squash narrows the eyes, both in head pixels, so the
-    expression can be acted frame by frame instead of held as one picture."""
+    Each layer takes its own position and its own size from its own ink box inside his cell,
+    as a fraction of his cell's face box, mapped onto our face box (face_slots.json -> face_map).
+    No layer is scaled or placed by another layer's factor. brow_dy presses the brow down,
+    eye_squash narrows the eyes, both in head pixels, so the expression can be acted frame by
+    frame instead of held as one picture."""
     idx = json.load(open(os.path.join(SHEET, 'index_raw.json')))
     cell = [c for c in idx['cells'] if c['cell'] == ANGRY_CELL][0]
     L = cell['layers']
     head = Image.open(os.path.join(AH.A, 'bare', 'front_head.png')).convert('RGBA')
-    x0, y0, x1, y1 = AH.head_box('front')
-    hw, hh = x1 - x0, y1 - y0
-    eyes_c = (x0 + EYES_SLOT[0] * hw, y0 + EYES_SLOT[1] * hh)
-    k = EYES_W / L['eyes']['ink'][0]
-    ec = (L['eyes']['at'][0] + L['eyes']['ink'][0] / 2, L['eyes']['at'][1] + L['eyes']['ink'][1] / 2)
+    fx0, fy0, fw, fh = FMAP['face_box']
     cv = head.copy()
     for band in ('brow', 'eyes', 'mouth'):
         art = Image.open(os.path.join(SHEET, 'slices', L[band]['file'])).convert('RGBA')
-        c = (L[band]['at'][0] + L[band]['ink'][0] / 2, L[band]['at'][1] + L[band]['ink'][1] / 2)
-        width = L[band]['ink'][0] * k
+        frx, fry, frw = FMAP['layers'][band]
+        width = frw * fw
         h_ = max(1, int(round(art.height * width / art.width)))
         art = art.resize((max(1, int(round(width))), h_), Image.LANCZOS)
         dy = brow_dy if band == 'brow' else (eye_dy if band == 'eyes' else 0.0)
         if band == 'eyes' and eye_squash != 1.0:
             art = art.resize((art.width, max(1, int(round(art.height * eye_squash)))), Image.LANCZOS)
-        at = (int(round(eyes_c[0] + (c[0] - ec[0]) * k - art.width / 2)),
-              int(round(eyes_c[1] + (c[1] - ec[1]) * k - art.height / 2 + dy)))
+        cx = fx0 + frx * fw
+        cy = fy0 + fry * fh
+        at = (int(round(cx - art.width / 2)), int(round(cy - art.height / 2 + dy)))
         cv.alpha_composite(art, at)
     return cv
 
