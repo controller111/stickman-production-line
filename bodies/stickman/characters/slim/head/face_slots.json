@@ -24,10 +24,10 @@
      "name": "eyes",
      "file": "front_eyes.png",
      "slot": [
-      0.517,
-      0.6
+      0.5011,
+      0.669
      ],
-     "width": 137.7,
+     "width": 192.3,
      "pivot": [
       0.5,
       0.5
@@ -39,10 +39,10 @@
      "name": "brow",
      "file": null,
      "slot": [
-      0.517,
-      0.52
+      0.5011,
+      0.62
      ],
-     "width": 137.7,
+     "width": 227.9,
      "pivot": [
       0.5,
       0.5
@@ -53,10 +53,10 @@
      "name": "mouth",
      "file": "front_mouth_{state}.png",
      "slot": [
-      0.517,
-      0.728
+      0.5011,
+      0.859
      ],
-     "width": 91.8,
+     "width": 80.8,
      "pivot": [
       0.5,
       0.5
@@ -127,12 +127,51 @@
  "film": {
   "_units": "placement the film uses when it acts an expression: all in head-box fractions or head pixels, so the film carries no numbers of its own",
   "angry_cell": "front_r2c1",
-  "angry_eye_x": 0.517,
-  "angry_eye_line": 0.57,
-  "eyes_width": 137.7,
+  "angry_eye_x": 0.5011,
+  "angry_eye_line": 0.669,
+  "eyes_width": 192.3,
   "brow_press_px": 12.0,
   "brow_release_px": 4.0,
   "eye_squash": 0.16,
   "eye_follow": 0.25
+ },
+ "_previous_front_features": {
+  "film": {
+   "_units": "placement the film uses when it acts an expression: all in head-box fractions or head pixels, so the film carries no numbers of its own",
+   "angry_cell": "front_r2c1",
+   "angry_eye_x": 0.517,
+   "angry_eye_line": 0.57,
+   "eyes_width": 137.7,
+   "brow_press_px": 12.0,
+   "brow_release_px": 4.0,
+   "eye_squash": 0.16,
+   "eye_follow": 0.25
+  },
+  "front": [
+   [
+    "eyes",
+    [
+     0.517,
+     0.6
+    ],
+    137.7
+   ],
+   [
+    "brow",
+    [
+     0.517,
+     0.52
+    ],
+    137.7
+   ],
+   [
+    "mouth",
+    [
+     0.517,
+     0.728
+    ],
+    91.8
+   ]
+  ]
  }
 }
