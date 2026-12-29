@@ -381,7 +381,7 @@ def character(img, O, outfit='base', origin=(960, 960), hpx=720, mouth='closed',
     if view == 'side': arm(c, O, 'b', f, False)
     for t in (far, near):
         legs_cloth(c, O, t, f); shoe(c, O, t, f['shoes'][0], rgb(f['shoes'][1]) if len(f['shoes']) > 1 else SKIN)
-    c.tube([collar-up*.012, chin+(chin-collar)*.9], W_NECK, SKIN)
+    c.tube([collar-up*.012, chin+(chin-collar)*1.15], W_NECK, SKIN)
     body_clothes(c, O, f)
     long_hair(c, O, f, chin)
     backpack(c, O, f, 'front')
