@@ -129,7 +129,12 @@ def head_layer(view, base):
     x0, y0, x1, y1 = AH.head_box(view)
     cv = Image.new('RGBA', (base.width + 2 * PAD, base.height + 2 * PAD), (0, 0, 0, 0))
     cv.alpha_composite(base, (PAD, PAD))
-    hair, dx, dy, trimmed = qanaa_hair.fit(view, x1 - x0, y1 - y0)
+    hair, dx, dy, lock, lx, ly, trimmed = qanaa_hair.fit_parts(view, x1 - x0, y1 - y0)
+    # his long lock hangs behind the head: drawn first, so its cut top edge is hidden by the head
+    # and it reads as one mass with the hair above instead of a brown shape stuck on the cheek
+    if lock is not None:
+        cv.alpha_composite(lock, (PAD + x0 + int(round(lx)), PAD + y0 + int(round(ly))))
+    cv.alpha_composite(base, (PAD, PAD))
     cv.alpha_composite(hair, (PAD + x0 + int(round(dx)), PAD + y0 + int(round(dy))))
     return cv
 

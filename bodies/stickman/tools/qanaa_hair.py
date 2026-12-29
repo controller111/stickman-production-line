@@ -114,3 +114,74 @@ def fit(view, head_w, head_h, extra=1.0, trim=True, prep=None):
     else:
         dx, dy = off[0] * extra, off[1] * extra
     return hair, float(dx), float(dy), trimmed
+
+
+def split_pieces(img):
+    """the front cut arrives as two separate pieces: the hair mass, and the long lock that in his
+    painting leaves that mass and runs down past the chin. They are split so the lock can be drawn
+    behind the head - which is where it belongs, and which is what makes it read as part of the
+    hair rather than a brown shape stuck to the cheek - and the mass in front of the head."""
+    a = np.array(img.convert('RGBA'))
+    al = a[..., 3] > 40
+    H, W = al.shape
+    seen = np.zeros_like(al, bool)
+    comps = []
+    for y in range(H):
+        for x in range(W):
+            if al[y, x] and not seen[y, x]:
+                stack = [(y, x)]
+                seen[y, x] = True
+                pts = []
+                while stack:
+                    cy, cx = stack.pop()
+                    pts.append((cy, cx))
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            ny, nx = cy + dy, cx + dx
+                            if 0 <= ny < H and 0 <= nx < W and al[ny, nx] and not seen[ny, nx]:
+                                seen[ny, nx] = True
+                                stack.append((ny, nx))
+                comps.append(pts)
+    if len(comps) < 2:
+        return img.convert('RGBA'), (0, 0), None, (0, 0)
+    comps.sort(key=len, reverse=True)
+    out = []
+    org = []
+    for pts in comps[:2]:
+        m = np.zeros_like(al)
+        for y, x in pts:
+            m[y, x] = True
+        piece = a.copy()
+        piece[..., 3] = np.where(m, a[..., 3], 0)
+        ys, xs = np.where(m)
+        org.append((int(xs.min()), int(ys.min())))
+        out.append(Image.fromarray(piece).crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)))
+    return out[0], org[0], out[1], org[1]
+
+
+def fit_parts(view, head_w, head_h, extra=1.0):
+    """like fit(), but for the front view also returns the long lock as its own image and offset,
+    in the same head pixels, so the caller can put it behind the head.
+
+    The two pieces are cropped to their own ink when they are split, so each one's offset is the
+    cut's offset plus its own origin inside the cut, scaled by the same factor."""
+    hair, dx, dy, trimmed = fit(view, head_w, head_h, extra=extra)
+    if view != 'front':
+        return hair, dx, dy, None, 0.0, 0.0, trimmed
+    name, scale, off, rim = HAIR[view]
+    cut = Image.open(os.path.join(WIG, name)).convert('RGBA')
+    mass, morg, lock, lorg = split_pieces(cut)
+    k = scale * extra
+    def place(piece):
+        w, h = int(round(piece.width * k)), int(round(piece.height * k))
+        return piece.resize((w, h), Image.LANCZOS)
+    m2 = place(mass)
+    mx = dx + morg[0] * k
+    my = dy + morg[1] * k
+    l2 = None
+    lx = ly = 0.0
+    if lock is not None:
+        l2 = place(lock)
+        lx = dx + lorg[0] * k
+        ly = dy + lorg[1] * k
+    return m2, mx, my, l2, lx, ly, trimmed
