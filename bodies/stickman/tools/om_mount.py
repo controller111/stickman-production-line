@@ -40,7 +40,9 @@ EXPRESSIONS = {
 }
 TALK_CLOSED = 1          # his neutral head, mouth shut
 TALK_OPEN = 3            # his neutral head, mouth open - the talking cell
-BLINK_FROM = 2           # his happy cell: the only front cell with both eyes cleanly shut
+# which cell of each view has the eyes shut, when the sheet has one at all. A sheet without a
+# shut-eye cell gets no blink: mount says so instead of inventing one.
+BLINK = {'front': 2, 'side': 2}
 
 # the installed head layer's canvas, and where his chin and face centre go on it, so his head
 # sits on the neck the way the engine's own head does
@@ -54,12 +56,42 @@ _face = {}
 _eyes = {}
 
 
+def has_blink(view):
+    """True only when this sheet declares a shut-eye cell for the view"""
+    return BLINK.get(view) is not None
+
+
+def _refuse_svg(path):
+    raise ValueError(
+        'this sheet is a flat SVG (%s): its paths are grouped by colour, not by expression, so '
+        'one head cannot be taken out of it. Hand the line a PNG of the sheet, one cell per '
+        'expression, and it mounts.' % os.path.basename(str(path)))
+
+
+def use_sheet(png, cells):
+    """hand the line a different sheet: a PNG with one head per cell, and its cell grid.
+    Nothing about the file is assumed - a transparent PNG or one on flat white, and heads that
+    drift inside their cells, all mount, because every cell's head box is measured here."""
+    global SHEET, CELLS
+    if str(png).lower().endswith('.svg'):
+        _refuse_svg(png)
+    if not os.path.exists(str(png)):
+        raise ValueError('no sheet at %s' % png)
+    SHEET = str(png)
+    CELLS = cells if isinstance(cells, list) else json.load(open(cells))
+    _cell.clear()
+    _face.clear()
+    _eyes.clear()
+
+
 def _cell_art(col, row):
     key = (col, row)
     if key in _cell:
         return _cell[key]
     box = [c for c in CELLS if c['col'] == col and c['row'] == row][0]['box']
     x, y, w, h = box
+    if str(SHEET).lower().endswith('.svg'):
+        _refuse_svg(SHEET)
     im = Image.open(SHEET).convert('RGBA').crop((x, y, x + w, y + h))
     a = np.array(im).astype(int)
     # only the paper round him goes: the white that reaches the edge of the cell. His moustache,
@@ -79,7 +111,9 @@ def _cell_art(col, row):
         if y + 1 < h: stack.append((y + 1, x))
         if x > 0: stack.append((y, x - 1))
         if x + 1 < w: stack.append((y, x + 1))
-    a[..., 3] = np.where(paper, 0, 255)
+    # a sheet that arrives already transparent keeps its own alpha; a sheet on flat white paper
+    # has the paper taken off. The stored sheet is only ever read, never written.
+    a[..., 3] = np.where(paper, 0, a[..., 3])
     _cell[key] = a.astype(np.uint8)
     return _cell[key]
 
@@ -113,12 +147,16 @@ def mount(expr, view, mouth='closed', blink=False):
     col = TALK_OPEN if mouth == 'open' else EXPRESSIONS[expr]
     a = _cell_art(col, row).copy()
     if blink:
-        src = _cell_art(BLINK_FROM, row)
-        ex0, ey0, ex1, ey1 = _eye_rect(BLINK_FROM, row)
+        if not has_blink(view):
+            raise ValueError(
+                'this sheet has no shut-eye cell for the %s view, so there is no blink to make. '
+                'Send a sheet with a closed-eyes cell and it blinks.' % view)
+        src = _cell_art(BLINK[view], row)
+        ex0, ey0, ex1, ey1 = _eye_rect(BLINK[view], row)
         tx0, ty0, tx1, ty1 = _eye_rect(col, row)
         # the two cells are the same drawing at different places on the sheet: carry the eyes
         # across face-relative, so the glasses land on the glasses
-        sx0, sy0, sx1, sy1 = _face_box(BLINK_FROM, row)
+        sx0, sy0, sx1, sy1 = _face_box(BLINK[view], row)
         tx_, ty_, tx1_, ty1_ = _face_box(col, row)
         rw, rh = ex1 - ex0, ey1 - ey0
         dst = (tx0, ty0, tx0 + rw, ty0 + rh)

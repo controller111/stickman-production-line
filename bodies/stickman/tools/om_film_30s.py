@@ -224,7 +224,7 @@ def main():
             place(bg, img, a, W / 2, 1683, s=0.86)
         elif how == 'approach':
             p_ = min(1.0, u / max(0.001, (t1 - t0)))
-            place(bg := F.bg_frame(), img, a, W / 2, 1880, s=0.78 + 0.32 * p_)
+            place(bg := F.bg_frame(), img, a, W / 2, 1900, s=1.05 + 0.33 * p_)
         elif how == 'back':
             place(bg := F.bg_frame(), img, a, 780 - spd * 0.55 * u, 1880, s=1.1)
         elif how == 'run':
