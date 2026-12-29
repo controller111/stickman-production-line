@@ -25,7 +25,7 @@ brow presses). The film holds no placement numbers of its own.
 """
 import os, sys, json, math, shutil, subprocess
 import numpy as np, cv2
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -67,6 +67,16 @@ def angry_head(brow_dy=0.0, eye_squash=1.0, eye_dy=0.0):
     head = Image.open(os.path.join(AH.A, 'bare', 'front_head.png')).convert('RGBA')
     fx0, fy0, fw, fh = FMAP['face_box']
     cv = head.copy()
+    # cover the head art's own drawn mouth, the same way the adopted-head path does, so his
+    # mouth slice is the only mouth on the face
+    hx0, hy0, hx1, hy1 = AH.head_box('front')
+    HW, HH = hx1 - hx0, hy1 - hy0
+    box = SLOTS['views']['front'].get('cover_drawn')
+    if box:
+        rgb = cv.getpixel((int(hx0 + 0.30 * HW), int(hy0 + 0.60 * HH)))
+        ImageDraw.Draw(cv).rectangle(
+            [int(hx0 + box[0] * HW) - 3, int(hy0 + box[1] * HH) - 3,
+             int(hx0 + box[2] * HW) + 3, int(hy0 + box[3] * HH) + 3], fill=rgb[:3] + (255,))
     for band in ('brow', 'eyes', 'mouth'):
         art = Image.open(os.path.join(SHEET, 'slices', L[band]['file'])).convert('RGBA')
         frx, fry, frw = FMAP['layers'][band]
