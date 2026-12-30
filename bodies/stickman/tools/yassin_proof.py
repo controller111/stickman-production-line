@@ -207,15 +207,43 @@ def measurements():
     print('hand window most common colour: %s' % (Counter(map(tuple, win.tolist())).most_common(1)[0][0],))
 
 
+def one_still(path, view='front', hpx=2200, pad=60, expr='talk_neutral', mot=None, ph=0.0):
+    """one figure on a plain white ground: hair to boots, nothing cropped, nothing else in frame,
+    no label and no grid. Same character file, same mount as every other proof here."""
+    H.set_head(H.SET, expr, hat=H.HAT)
+    O = pose.standing(view) if mot is None else pose.at(M.load(mot), view, ph)
+    CW, CH = int(1.2 * hpx), int(1.5 * hpx)
+    org = (CW // 2, int(1.25 * hpx))
+    img = np.full((CH, CW, 3), 255, np.uint8)
+    draw.character(img, O, WIN, org, hpx, 'closed')
+    nz = np.nonzero(img.min(2) < 245)
+    y0, y1, x0, x1 = nz[0].min(), nz[0].max(), nz[1].min(), nz[1].max()
+    clear = min(x0, y0, CW - 1 - x1, CH - 1 - y1)
+    if clear < 8:
+        raise SystemExit('the figure reaches the edge of the canvas: widen it before saving')
+    c = img[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad]
+    Image.fromarray(c).save(path)
+    print('%s  %dx%d px at %d px per H' % (os.path.basename(path), c.shape[1], c.shape[0], hpx))
+    print('  figure ink %d px tall (%.3f H), %d px wide (%.3f H), %d px of white around it in frame'
+          % (y1 - y0 + 1, (y1 - y0 + 1) / hpx, x1 - x0 + 1, (x1 - x0 + 1) / hpx, clear))
+    print('  top of ink %d px, bottom %d px: nothing cut at the hair or the boots' % (y0, y1))
+    return c
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(ROOT, 'out', 'yassin'))
     ap.add_argument('--no-video', action='store_true')
+    ap.add_argument('--still', help='write one clean still of him, hatless, to this path, and stop')
+    ap.add_argument('--still-hpx', type=int, default=2200)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     c = H.load_character('yassin')
     print('character: %s  head set %s  expression %s  hat %s  neck %s' % (
         c['name'], H.SET, H.EXPR, H.HAT, H.NECK))
+    if a.still:
+        one_still(a.still, 'front', a.still_hpx)
+        return
     measurements()
     pose_sheet(a.out)
     neck_closeups(a.out)
