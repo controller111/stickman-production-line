@@ -28,9 +28,11 @@ SET = os.path.join(ROOT, 'characters', 'slim', 'head', 'yassin2')
 RIG = os.path.join(SET, 'rig')
 
 VIEWS = ('front', 'side')
-# a view is ready when a patch dropped into it shows no edge. The front does; the side's face has
-# a shaded edge that the patches still pick up, so a side shot keeps using his whole layers until
-# that is fixed. Nothing is silently wrong: rig_ready() reports it.
+# a view is ready when a patch dropped into it shows no edge. Both do now: the base is filled with
+# skin from the same head, so the eye sits on his own shading and leaves no ring. Nothing is
+# silently wrong: rig_ready() reports it.
+LID_FROM_OPEN = {'side': True}   # views whose lids are made from the open eye
+LID_ANCHOR = {'front': 1.0, 'side': 0.52}   # how far down the eye the closed line sits
 READY = {'front': True, 'side': True}
 # the mouth pieces still pick up the jaw line in profile, so a side shot keeps his own mouth and
 # only borrows the eyes. mouth_ready says which views can take a swapped mouth.
@@ -168,10 +170,14 @@ def cut_patch(warped, base, box, grow=10, feather=2):
     return out, (x0, y0)
 
 
-def lid_down(patch, k):
+def lid_down(patch, k, anchor=1.0):
     """his own open eye with the lid part way down. The eye becomes a flatter oval of his own
     ink, sitting on its lower lid, with a clean edge: a squash of the whole patch reads as a
-    dark smear, a clip reads as a black slab, a flatter oval reads as a lid."""
+    dark smear, a clip reads as a black slab, a flatter oval reads as a lid.
+
+    The oval is drawn into a mask of its own. Reading the shape back out of the colour does not
+    work: his profile eye is drawn in pure black, so a brightness test finds no shape at all and
+    the lid comes out empty."""
     a = patch[..., 3]
     ys, xs = np.nonzero(a > 128)
     if len(ys) == 0:
@@ -179,19 +185,23 @@ def lid_down(patch, k):
     y0, y1 = ys.min(), ys.max(); x0, x1 = xs.min(), xs.max()
     ink = patch[..., :3][a > 128]
     col = ink[np.argmin(ink.sum(1))] if len(ink) else np.array([20, 16, 18])
-    out = np.zeros_like(patch)
-    w = (x1 - x0 + 1) * 0.94
-    h = max(4.0, (y1 - y0 + 1) * k)
+    h, w = patch.shape[:2]
+    ww = max(3.0, (x1 - x0 + 1) * 0.94)
+    hh = max(4.0, (y1 - y0 + 1) * k)
     cx = (x0 + x1) / 2.0
-    cy = y1 + 1 - h / 2.0                      # the lower lid stays put
+    # where the line sits: 1.0 puts its bottom edge on the lower lid, which is what a blink
+    # does on the front face. In profile his closed eye sits nearer the middle of the eye, so the
+    # side passes a smaller anchor.
+    cy = y0 + (y1 - y0 + 1) * anchor - hh / 2.0
     big = 8                                     # draw it big, then shrink: a clean edge
-    canvas = np.zeros((patch.shape[0] * big, patch.shape[1] * big, 3), np.uint8)
-    cv2.ellipse(canvas, (int(cx * big), int(cy * big)), (int(w / 2 * big), int(h / 2 * big)),
-                0, 0, 360, tuple(int(v) for v in col), -1, cv2.LINE_AA)
-    small = cv2.resize(canvas, (patch.shape[1], patch.shape[0]), interpolation=cv2.INTER_AREA)
-    m = (small.max(2) > 6)
-    out[..., :3] = small
-    out[..., 3] = np.where(m, 255, 0).astype(np.uint8)
+    mask = np.zeros((h * big, w * big), np.uint8)
+    cv2.ellipse(mask, (int(round(cx * big)), int(round(cy * big))),
+                (max(1, int(round(ww / 2 * big))), max(1, int(round(hh / 2 * big)))),
+                0, 0, 360, 255, -1, cv2.LINE_AA)
+    m = cv2.resize(mask, (w, h), interpolation=cv2.INTER_AREA)
+    out = np.zeros_like(patch)
+    out[..., :3] = col
+    out[..., 3] = m
     return out
 
 
@@ -282,6 +292,17 @@ def build(view, verbose=True):
                         n2 = 'eye_%s_%s_%d.png' % (tag, view, i)
                         Image.fromarray(lid_down(patch, k)).save(os.path.join(RIG, n2))
                         v['patches'][n2] = dict(x=at[0], y=at[1], dx=dx, dy=dy)
+        if view in LID_FROM_OPEN:
+            # in profile his closed-eye layer sits a pixel or two off the neutral one, so cutting
+            # the lid against the base carries a rectangle of skin with a hard edge. The lids come
+            # from his own open eye instead: one line of his ink, on the lower lid, no seam.
+            for i in range(len(eyes)):
+                src_name = 'eye_open_%s_%d.png' % (view, i)
+                op = np.asarray(Image.open(os.path.join(RIG, src_name)).convert('RGBA'))
+                for tag, k in (('half', 0.55), ('quarter', 0.28), ('closed', 0.14)):
+                    n2 = 'eye_%s_%s_%d.png' % (tag, view, i)
+                    Image.fromarray(lid_down(op, k, anchor=LID_ANCHOR[view])).save(os.path.join(RIG, n2))
+                    v['patches'][n2] = dict(v['patches'][src_name])
         # the mouths
         near = (mouth['cx'] - 0.0, mouth['cy'])
         for shape, layer in MOUTHS.items():
