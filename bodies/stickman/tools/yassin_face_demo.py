@@ -25,8 +25,8 @@ CW, CH = 1400, 1800
 ORG = (CW // 2, 1560)
 
 
-def render(t, shape=None, eyes='open', gaze=(0.0, 0.0), head_deg=0.0):
-    O = pose.standing('front')
+def render(t, shape=None, eyes='open', gaze=(0.0, 0.0), head_deg=0.0, view='front'):
+    O = pose.standing(view)
     O['head'] = head_deg
     img = np.full((CH, CW, 3), 255, np.uint8)
     draw.character(img, O, WIN, ORG, HPX, 'closed',
@@ -82,6 +82,14 @@ def talk_clip(path):
     encode(frames, path)
 
 
+def side_blink_clip(path, seconds=4.5):
+    blinks = F.blink_schedule(seconds, seed=5, first=1.1)
+    frames = [render(i / FPS, shape=None, eyes=F.eyelid(i / FPS, blinks), view='side')
+              for i in range(int(seconds * FPS))]
+    print('side blinks at', ['%.2f' % b for b in blinks])
+    encode(frames, path)
+
+
 def gaze_clip(path):
     keys = [(0.0, 0.0, 0.0), (1.0, -0.020, 0.004), (2.2, -0.020, 0.004),
             (2.8, 0.0, 0.0), (3.6, 0.022, 0.002), (4.8, 0.022, 0.002),
@@ -108,6 +116,7 @@ def main():
     blink_clip(os.path.join(a.out, 'blink.mp4'))
     talk_clip(os.path.join(a.out, 'talk.mp4'))
     gaze_clip(os.path.join(a.out, 'gaze.mp4'))
+    side_blink_clip(os.path.join(a.out, 'side_blink.mp4'))
 
 
 if __name__ == '__main__':

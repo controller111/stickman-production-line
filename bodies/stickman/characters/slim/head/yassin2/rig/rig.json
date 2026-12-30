@@ -21,6 +21,7 @@
     "w": 89,
     "h": 11
    },
+   "mouth_ready": true,
    "patches": {
     "eye_open_front_0.png": {
      "x": 338,
@@ -71,56 +72,56 @@
      "dy": -4.0
     },
     "mouth_closed_front.png": {
-     "x": 439,
-     "y": 692,
+     "x": 447,
+     "y": 700,
      "dx": 0.0,
      "dy": 0.0
     },
     "mouth_flat_front.png": {
-     "x": 411,
-     "y": 689,
+     "x": 419,
+     "y": 697,
      "dx": 0.0,
      "dy": -6.0
     },
     "mouth_smile_front.png": {
-     "x": 426,
-     "y": 677,
+     "x": 434,
+     "y": 685,
      "dx": 3.0,
      "dy": -4.5
     },
     "mouth_o_front.png": {
-     "x": 441,
-     "y": 665,
+     "x": 449,
+     "y": 673,
      "dx": 1.0,
      "dy": -3.0
     },
     "mouth_open_front.png": {
-     "x": 381,
-     "y": 653,
+     "x": 389,
+     "y": 661,
      "dx": 0.5,
      "dy": 1.5
     },
     "mouth_teeth_front.png": {
-     "x": 358,
-     "y": 651,
+     "x": 366,
+     "y": 659,
      "dx": 0.0,
      "dy": -4.0
     },
     "mouth_grit_front.png": {
-     "x": 369,
-     "y": 662,
+     "x": 377,
+     "y": 670,
      "dx": -1.0,
      "dy": -2.0
     },
     "mouth_wide_front.png": {
-     "x": 312,
-     "y": 610,
+     "x": 320,
+     "y": 618,
      "dx": -4.5,
      "dy": -1.0
     },
     "mouth_pout_front.png": {
-     "x": 476,
-     "y": 647,
+     "x": 484,
+     "y": 655,
      "dx": 1.0,
      "dy": -4.5
     }
@@ -141,6 +142,7 @@
     "w": 121,
     "h": 31
    },
+   "mouth_ready": false,
    "patches": {
     "eye_open_side_0.png": {
      "x": 816,
@@ -167,56 +169,56 @@
      "dy": 4.0
     },
     "mouth_closed_side.png": {
-     "x": 760,
-     "y": 738,
+     "x": 768,
+     "y": 746,
      "dx": 0.0,
      "dy": 0.0
     },
     "mouth_flat_side.png": {
-     "x": 812,
-     "y": 769,
+     "x": 820,
+     "y": 777,
      "dx": 3.0,
      "dy": 14.0
     },
     "mouth_smile_side.png": {
-     "x": 785,
-     "y": 739,
+     "x": 793,
+     "y": 747,
      "dx": -4.5,
      "dy": 0.0
     },
     "mouth_o_side.png": {
-     "x": 774,
-     "y": 752,
+     "x": 782,
+     "y": 760,
      "dx": 14.0,
      "dy": 1.0
     },
     "mouth_open_side.png": {
-     "x": 809,
-     "y": 740,
+     "x": 817,
+     "y": 748,
      "dx": 26.5,
      "dy": 6.5
     },
     "mouth_teeth_side.png": {
-     "x": 855,
-     "y": 744,
+     "x": 863,
+     "y": 752,
      "dx": 24.0,
      "dy": 10.5
     },
     "mouth_grit_side.png": {
-     "x": 761,
-     "y": 745,
+     "x": 769,
+     "y": 753,
      "dx": 0.0,
      "dy": 5.5
     },
     "mouth_wide_side.png": {
-     "x": 767,
-     "y": 658,
+     "x": 775,
+     "y": 666,
      "dx": 0.0,
      "dy": 0.5
     },
     "mouth_pout_side.png": {
-     "x": 803,
-     "y": 676,
+     "x": 811,
+     "y": 684,
      "dx": 14.0,
      "dy": 9.0
     }
@@ -240,6 +242,6 @@
  },
  "ready": {
   "front": true,
-  "side": false
+  "side": true
  }
 }

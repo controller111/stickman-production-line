@@ -180,7 +180,8 @@ def rig_compose(view, shape=None, eyes='open', gaze=(0.0, 0.0)):
     """his neutral head with the mouth and the eyes put back one frame at a time, so a mouth can
     change per syllable and the lids can close. Every piece is his own art, cut from his layers."""
     v = _rig()['views'][view]
-    out = _rig_img('base_%s.png' % view).copy()
+    mouth_ok = bool(v.get('mouth_ready', True)) and bool(shape)
+    out = _rig_img(('base_%s.png' if mouth_ok else 'base_mouth_%s.png') % view).copy()
     hpx = float(FIT2[view]['px_per_h'])
 
     def over(name, dx=0.0, dy=0.0):
@@ -200,7 +201,7 @@ def rig_compose(view, shape=None, eyes='open', gaze=(0.0, 0.0)):
         roi[..., :3] = px[..., :3] * a + roi[..., :3] * (1 - a)
         roi[..., 3:4] = np.maximum(roi[..., 3:4], px[..., 3:4])
 
-    if shape:
+    if mouth_ok:
         over('mouth_%s_%s.png' % (shape, view))
     gx, gy = (gaze or (0.0, 0.0))
     for i in range(len(v['eyes'])):

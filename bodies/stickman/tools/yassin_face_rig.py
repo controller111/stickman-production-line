@@ -31,7 +31,10 @@ VIEWS = ('front', 'side')
 # a view is ready when a patch dropped into it shows no edge. The front does; the side's face has
 # a shaded edge that the patches still pick up, so a side shot keeps using his whole layers until
 # that is fixed. Nothing is silently wrong: rig_ready() reports it.
-READY = {'front': True, 'side': False}
+READY = {'front': True, 'side': True}
+# the mouth pieces still pick up the jaw line in profile, so a side shot keeps his own mouth and
+# only borrows the eyes. mouth_ready says which views can take a swapped mouth.
+MOUTH_READY = {'front': True, 'side': False}
 
 # what each mouth shape is cut from, per view. Every one of these is a layer he drew.
 MOUTHS = {
@@ -192,36 +195,52 @@ def lid_down(patch, k):
     return out
 
 
-def skin_near(a, box, pad=18):
-    """his skin colour next to a feature: the median of the skin-like pixels in a ring around it.
-    A blur of the layer would smear the eye's darkness into the base; a flat fill of his own skin
-    does not, which is what a moved eye needs to leave behind."""
+def skin_donor(a, box):
+    """clean skin from the same layer, next to the feature. Copying his own skin keeps the
+    shading of that part of the face; a flat fill or a blur does not, and on the profile the
+    difference shows as an edge."""
     x0, y0, x1, y1 = box
-    X0, Y0 = max(0, x0 - pad), max(0, y0 - pad)
-    X1, Y1 = min(a.shape[1], x1 + pad), min(a.shape[0], y1 + pad)
-    sub = a[Y0:Y1, X0:X1]
-    al = sub[..., 3] > 8
-    r, g, b = sub[..., 0], sub[..., 1], sub[..., 2]
+    w, h = x1 - x0, y1 - y0
+    d = max(w, h) + 26
+    al = a[..., 3] > 8
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
     skin = (r > 200) & (g > 90) & (g < 200) & (b < 90) & al
-    skin[(y0 - Y0):(y1 - Y0), (x0 - X0):(x1 - X0)] = False     # the ring, not the feature
-    px = sub[skin][:, :3]
-    if len(px) < 50:
-        return np.array([253, 132, 3])
-    return np.median(px, axis=0)
+    for dx, dy in ((0, -d), (0, d), (-d, 0), (d, 0), (0, -2 * d), (0, 2 * d), (-2 * d, 0)):
+        X0, Y0 = x0 + dx, y0 + dy
+        X1, Y1 = X0 + w, Y0 + h
+        if X0 < 0 or Y0 < 0 or X1 > a.shape[1] or Y1 > a.shape[0]:
+            continue
+        if skin[Y0:Y1, X0:X1].mean() > 0.995:
+            return a[Y0:Y1, X0:X1, :3].astype(np.uint8), (dx, dy)
+    return None, None
 
 
 def build_base(a, eyes, mouth):
-    """his neutral head with the eyes and the mouth taken out, filled with the skin around them"""
+    """his neutral head with the eyes and the mouth taken out, filled with skin from the same
+    head so the shading stays his"""
     out = a[..., :3].astype(np.uint8).copy()
     pad = 9            # the eye's soft edge reaches past its box: take a little more than the box
     boxes = [(e['x'] - pad, e['y'] - pad, e['x'] + e['w'] + pad, e['y'] + e['h'] + pad) for e in eyes]
-    boxes.append((mouth['x'] - pad, mouth['y'] - pad,
-                  mouth['x'] + mouth['w'] + pad, mouth['y'] + mouth['h'] + pad))
+    if mouth is not None:
+        boxes.append((mouth['x'] - pad, mouth['y'] - pad,
+                      mouth['x'] + mouth['w'] + pad, mouth['y'] + mouth['h'] + pad))
     for box in boxes:
-        col = skin_near(a, box)
         x0, y0, x1, y1 = box
         x0 = max(0, x0); y0 = max(0, y0); x1 = min(out.shape[1], x1); y1 = min(out.shape[0], y1)
-        out[y0:y1, x0:x1] = col.astype(np.uint8)
+        donor, at = skin_donor(a, (x0, y0, x1, y1))
+        if donor is None:
+            r, g, b = a[..., 0], a[..., 1], a[..., 2]
+            skin = (r > 200) & (g > 90) & (g < 200) & (b < 90) & (a[..., 3] > 8)
+            col = np.median(a[..., :3][skin][:, :3], axis=0).astype(np.uint8)
+            out[y0:y1, x0:x1] = col
+            continue
+        m = np.ones((y1 - y0, x1 - x0), np.float32)
+        f = 5
+        for i in range(f):
+            v = (i + 1) / (f + 1)
+            m[i, :] = np.minimum(m[i, :], v); m[-1 - i, :] = np.minimum(m[-1 - i, :], v)
+            m[:, i] = np.minimum(m[:, i], v); m[:, -1 - i] = np.minimum(m[:, -1 - i], v)
+        out[y0:y1, x0:x1] = (donor * m[..., None] + out[y0:y1, x0:x1] * (1 - m[..., None])).astype(np.uint8)
     return np.dstack([out, a[..., 3].astype(np.uint8)])
 
 
@@ -234,8 +253,12 @@ def build(view, verbose=True):
         mouth = find_mouth(ref, view)
         base = build_base(ref, eyes, mouth)
         Image.fromarray(base).save(os.path.join(RIG, 'base_%s.png' % view))
+        # the same head with the mouth kept: what a blink or a gaze uses, so his own mouth stays
+        eyes_only = build_base(ref, eyes, None)
+        Image.fromarray(eyes_only).save(os.path.join(RIG, 'base_mouth_%s.png' % view))
         v = {'eyes': [dict(x=e['x'], y=e['y'], w=e['w'], h=e['h']) for e in eyes],
              'mouth': dict(x=mouth['x'], y=mouth['y'], w=mouth['w'], h=mouth['h']),
+             'mouth_ready': bool(MOUTH_READY.get(view)),
              'patches': {}}
         if verbose:
             print('%s: eyes %s  mouth %s' % (view, [(e['x'], e['y'], e['w'], e['h']) for e in eyes],
@@ -270,7 +293,7 @@ def build(view, verbose=True):
                 m = find_mouth(src, view, near=(near[0] - dx, near[1] - dy), allow_bottom=True)
             box = (m['x'] + int(round(dx)), m['y'] + int(round(dy)),
                    m['x'] + int(round(dx)) + m['w'], m['y'] + int(round(dy)) + m['h'])
-            patch, at = cut_patch(warped, base, box, grow=12, feather=3)
+            patch, at = cut_patch(warped, base, box, grow=4, feather=2)
             name = 'mouth_%s_%s.png' % (shape, view)
             Image.fromarray(patch).save(os.path.join(RIG, name))
             v['patches'][name] = dict(x=at[0], y=at[1], dx=dx, dy=dy)
