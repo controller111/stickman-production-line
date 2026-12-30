@@ -1,0 +1,115 @@
+{
+ "views": {
+  "front": {
+   "eyes": [
+    {
+     "x": 166,
+     "y": 228,
+     "w": 17,
+     "h": 43
+    },
+    {
+     "x": 286,
+     "y": 226,
+     "w": 17,
+     "h": 44
+    }
+   ],
+   "mouth": {
+    "x": 154,
+    "y": 348,
+    "w": 165,
+    "h": 31
+   },
+   "mouth_ready": true,
+   "patches": {
+    "eye_open_front_0.png": {
+     "x": 162,
+     "y": 224
+    },
+    "eye_half_front_0.png": {
+     "x": 162,
+     "y": 224
+    },
+    "eye_quarter_front_0.png": {
+     "x": 162,
+     "y": 224
+    },
+    "eye_closed_front_0.png": {
+     "x": 162,
+     "y": 224
+    },
+    "eye_open_front_1.png": {
+     "x": 282,
+     "y": 222
+    },
+    "eye_half_front_1.png": {
+     "x": 282,
+     "y": 222
+    },
+    "eye_quarter_front_1.png": {
+     "x": 282,
+     "y": 222
+    },
+    "eye_closed_front_1.png": {
+     "x": 282,
+     "y": 222
+    },
+    "mouth_closed_front.png": {
+     "x": 150,
+     "y": 344
+    },
+    "mouth_open_front.png": {
+     "x": 163,
+     "y": 329
+    }
+   }
+  },
+  "side": {
+   "eyes": [
+    {
+     "x": 328,
+     "y": 223,
+     "w": 16,
+     "h": 46
+    }
+   ],
+   "mouth": {
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "mouth_ready": false,
+   "patches": {
+    "eye_open_side_0.png": {
+     "x": 324,
+     "y": 219
+    },
+    "eye_half_side_0.png": {
+     "x": 324,
+     "y": 219
+    },
+    "eye_quarter_side_0.png": {
+     "x": 324,
+     "y": 219
+    },
+    "eye_closed_side_0.png": {
+     "x": 324,
+     "y": 219
+    }
+   }
+  }
+ },
+ "mouths": {
+  "closed": "talk_neutral",
+  "open": "talk_open"
+ },
+ "eyes": {
+  "open": "talk_neutral"
+ },
+ "ready": {
+  "front": true,
+  "side": true
+ }
+}
