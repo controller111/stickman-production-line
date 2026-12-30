@@ -416,6 +416,8 @@ def character(img, O, outfit='base', origin=(960, 960), hpx=720, mouth='closed',
     """draw the character on an RGB uint8 image (already supersampled by the caller if wanted)"""
     global SKIN, SHADE
     c = Canvas(img, np.array(origin, float), hpx); f = OUTFITS[outfit] if isinstance(outfit, str) else outfit
+    if f.get('character'): headlib.load_character(f['character'])   # his own head set, from a file
+    else: headlib.clear_character()                                 # no file: the outfit's own hat rule stands
     if f.get('skin'):
         SKIN = rgb(f['skin']); SHADE = rgb(f.get('skin_shade', f['skin']))
     else:

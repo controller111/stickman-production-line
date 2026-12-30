@@ -72,13 +72,20 @@ FITP = os.path.join(DIR, 'yassin_head.json')
 FIT = json.load(open(FITP)) if os.path.exists(FITP) else {}
 
 
-SET = 'yassin'          # which head the engine mounts: his turnaround head, or the head set he sent on 30 Dec
+SET = 'yassin'          # the engine's fallback head: his turnaround. A character file names the real one.
 EXPR = 'talk_neutral'
+CHAR_DIR = os.path.join(ROOT, 'characters', 'slim', 'characters')
+CHAR = None             # the character file last applied (see load_character)
+_CHAR_CACHE = {}
 DIR2 = os.path.join(DIR, 'yassin2')
 FIT2 = json.load(open(os.path.join(DIR2, 'yassin2_head.json')))['views']
 
 
-HAT = True              # Main, 30 Dec: the beanie is off this character for good
+HAT_DEFAULT = True      # may an outfit's own hat be drawn when no character file says otherwise?
+HAT = HAT_DEFAULT       # the live answer. One switch, one truth: a character file answers for its
+                        # character (characters/slim/characters/yassin.json: "hat": false, so no hat
+                        # comes back on him even if an outfit later names one), and an outfit with no
+                        # character file falls back to HAT_DEFAULT for its own hat (thobe, police, thief)
 NECK = None             # the neck's colour: his face, not the rig's white body skin (Main, 30 Dec)
 _NECK_CACHE = {}
 
@@ -96,12 +103,53 @@ def face_colour():
     return c
 
 
+def _neck():
+    global NECK
+    NECK = face_colour() if SET == 'yassin2' else None
+
+
 def set_head(name, expr=None, hat=None):
-    global SET, EXPR, HAT, NECK
+    global SET, EXPR, HAT
     SET = name
     if expr: EXPR = expr
     if hat is not None: HAT = bool(hat)
-    NECK = face_colour() if name == 'yassin2' else None
+    _neck()
+
+
+def clear_character():
+    """an outfit with no character file: undo a character's hat rule, so one character's ban cannot
+    leak onto another costume's own hat. A caller's own hat= stands; only a file's answer is undone."""
+    global CHAR
+    if CHAR:
+        set_head(SET, None, HAT_DEFAULT)
+    CHAR = None
+
+
+def load_character(name, expr=None):
+    """apply a character file: which head set, which expression, whether a hat may be drawn on him.
+    characters/slim/characters/<name>.json. The outfit he wears names the file, so a shot that
+    dresses him in the winter outfit gets this without anyone calling set_head.
+
+    The expression is a property of the shot, so it is only taken from the file when the head set
+    actually changes (the first frame of a shot, or a different character); after that the caller's
+    expression stands and a per-frame draw.character cannot overwrite it."""
+    global CHAR
+    if name in _CHAR_CACHE:
+        c = _CHAR_CACHE[name]
+    else:
+        p = os.path.join(CHAR_DIR, name + '.json')
+        if not os.path.exists(p):
+            raise FileNotFoundError('no character file: %s' % p)
+        c = json.load(open(p, encoding='utf-8'))
+        _CHAR_CACHE[name] = c
+    CHAR = c
+    before = SET
+    set_head(c.get('head_set', SET), None, c.get('hat', HAT_DEFAULT))
+    if expr is not None:
+        set_head(SET, expr, HAT)
+    elif before != SET:
+        set_head(SET, c.get('expression'), HAT)
+    return c
 
 
 def compose2(view, mouth='closed', hair=True):

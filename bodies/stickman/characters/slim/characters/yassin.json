@@ -1,0 +1,8 @@
+{
+ "_comment": "The boy as the engine should draw him. The outfit names this file, so every render that puts him in the winter outfit gets his own head set, his expression and no hat, with no call to remember.",
+ "name": "yassin",
+ "head_set": "yassin2",
+ "expression": "talk_neutral",
+ "hat": false,
+ "outfit": "winter"
+}
