@@ -192,19 +192,36 @@ def lid_down(patch, k):
     return out
 
 
+def skin_near(a, box, pad=18):
+    """his skin colour next to a feature: the median of the skin-like pixels in a ring around it.
+    A blur of the layer would smear the eye's darkness into the base; a flat fill of his own skin
+    does not, which is what a moved eye needs to leave behind."""
+    x0, y0, x1, y1 = box
+    X0, Y0 = max(0, x0 - pad), max(0, y0 - pad)
+    X1, Y1 = min(a.shape[1], x1 + pad), min(a.shape[0], y1 + pad)
+    sub = a[Y0:Y1, X0:X1]
+    al = sub[..., 3] > 8
+    r, g, b = sub[..., 0], sub[..., 1], sub[..., 2]
+    skin = (r > 200) & (g > 90) & (g < 200) & (b < 90) & al
+    skin[(y0 - Y0):(y1 - Y0), (x0 - X0):(x1 - X0)] = False     # the ring, not the feature
+    px = sub[skin][:, :3]
+    if len(px) < 50:
+        return np.array([253, 132, 3])
+    return np.median(px, axis=0)
+
+
 def build_base(a, eyes, mouth):
-    """his neutral head with the eyes and the mouth taken out. They are replaced by the skin
-    around them (a heavily blurred copy of the same layer), so the base is his own head with a
-    plain face and nothing of his face features is invented."""
-    mask = np.zeros(a.shape[:2], np.uint8)
-    for e in eyes:
-        cv2.rectangle(mask, (e['x'] - 3, e['y'] - 3), (e['x'] + e['w'] + 3, e['y'] + e['h'] + 3), 255, -1)
-    cv2.rectangle(mask, (mouth['x'] - 4, mouth['y'] - 4),
-                  (mouth['x'] + mouth['w'] + 4, mouth['y'] + mouth['h'] + 4), 255, -1)
-    rgb = a[..., :3].astype(np.uint8)
-    skin = cv2.GaussianBlur(rgb, (0, 0), 20)
-    out = rgb.copy()
-    out[mask > 0] = skin[mask > 0]
+    """his neutral head with the eyes and the mouth taken out, filled with the skin around them"""
+    out = a[..., :3].astype(np.uint8).copy()
+    pad = 9            # the eye's soft edge reaches past its box: take a little more than the box
+    boxes = [(e['x'] - pad, e['y'] - pad, e['x'] + e['w'] + pad, e['y'] + e['h'] + pad) for e in eyes]
+    boxes.append((mouth['x'] - pad, mouth['y'] - pad,
+                  mouth['x'] + mouth['w'] + pad, mouth['y'] + mouth['h'] + pad))
+    for box in boxes:
+        col = skin_near(a, box)
+        x0, y0, x1, y1 = box
+        x0 = max(0, x0); y0 = max(0, y0); x1 = min(out.shape[1], x1); y1 = min(out.shape[0], y1)
+        out[y0:y1, x0:x1] = col.astype(np.uint8)
     return np.dstack([out, a[..., 3].astype(np.uint8)])
 
 
