@@ -1,0 +1,245 @@
+{
+ "views": {
+  "front": {
+   "eyes": [
+    {
+     "x": 348,
+     "y": 534,
+     "w": 58,
+     "h": 112
+    },
+    {
+     "x": 567,
+     "y": 534,
+     "w": 58,
+     "h": 112
+    }
+   ],
+   "mouth": {
+    "x": 451,
+    "y": 704,
+    "w": 89,
+    "h": 11
+   },
+   "patches": {
+    "eye_open_front_0.png": {
+     "x": 338,
+     "y": 524,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "eye_half_front_0.png": {
+     "x": 338,
+     "y": 524,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "eye_quarter_front_0.png": {
+     "x": 338,
+     "y": 524,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "eye_open_front_1.png": {
+     "x": 557,
+     "y": 524,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "eye_half_front_1.png": {
+     "x": 557,
+     "y": 524,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "eye_quarter_front_1.png": {
+     "x": 557,
+     "y": 524,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "eye_closed_front_0.png": {
+     "x": 338,
+     "y": 524,
+     "dx": -2.0,
+     "dy": -4.0
+    },
+    "eye_closed_front_1.png": {
+     "x": 557,
+     "y": 524,
+     "dx": -2.0,
+     "dy": -4.0
+    },
+    "mouth_closed_front.png": {
+     "x": 439,
+     "y": 692,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "mouth_flat_front.png": {
+     "x": 411,
+     "y": 689,
+     "dx": 0.0,
+     "dy": -6.0
+    },
+    "mouth_smile_front.png": {
+     "x": 426,
+     "y": 677,
+     "dx": 3.0,
+     "dy": -4.5
+    },
+    "mouth_o_front.png": {
+     "x": 441,
+     "y": 665,
+     "dx": 1.0,
+     "dy": -3.0
+    },
+    "mouth_open_front.png": {
+     "x": 381,
+     "y": 653,
+     "dx": 0.5,
+     "dy": 1.5
+    },
+    "mouth_teeth_front.png": {
+     "x": 358,
+     "y": 651,
+     "dx": 0.0,
+     "dy": -4.0
+    },
+    "mouth_grit_front.png": {
+     "x": 369,
+     "y": 662,
+     "dx": -1.0,
+     "dy": -2.0
+    },
+    "mouth_wide_front.png": {
+     "x": 312,
+     "y": 610,
+     "dx": -4.5,
+     "dy": -1.0
+    },
+    "mouth_pout_front.png": {
+     "x": 476,
+     "y": 647,
+     "dx": 1.0,
+     "dy": -4.5
+    }
+   }
+  },
+  "side": {
+   "eyes": [
+    {
+     "x": 826,
+     "y": 527,
+     "w": 50,
+     "h": 106
+    }
+   ],
+   "mouth": {
+    "x": 772,
+    "y": 750,
+    "w": 121,
+    "h": 31
+   },
+   "patches": {
+    "eye_open_side_0.png": {
+     "x": 816,
+     "y": 517,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "eye_half_side_0.png": {
+     "x": 816,
+     "y": 517,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "eye_quarter_side_0.png": {
+     "x": 816,
+     "y": 517,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "eye_closed_side_0.png": {
+     "x": 816,
+     "y": 517,
+     "dx": 13.5,
+     "dy": 4.0
+    },
+    "mouth_closed_side.png": {
+     "x": 760,
+     "y": 738,
+     "dx": 0.0,
+     "dy": 0.0
+    },
+    "mouth_flat_side.png": {
+     "x": 812,
+     "y": 769,
+     "dx": 3.0,
+     "dy": 14.0
+    },
+    "mouth_smile_side.png": {
+     "x": 785,
+     "y": 739,
+     "dx": -4.5,
+     "dy": 0.0
+    },
+    "mouth_o_side.png": {
+     "x": 774,
+     "y": 752,
+     "dx": 14.0,
+     "dy": 1.0
+    },
+    "mouth_open_side.png": {
+     "x": 809,
+     "y": 740,
+     "dx": 26.5,
+     "dy": 6.5
+    },
+    "mouth_teeth_side.png": {
+     "x": 855,
+     "y": 744,
+     "dx": 24.0,
+     "dy": 10.5
+    },
+    "mouth_grit_side.png": {
+     "x": 761,
+     "y": 745,
+     "dx": 0.0,
+     "dy": 5.5
+    },
+    "mouth_wide_side.png": {
+     "x": 767,
+     "y": 658,
+     "dx": 0.0,
+     "dy": 0.5
+    },
+    "mouth_pout_side.png": {
+     "x": 803,
+     "y": 676,
+     "dx": 14.0,
+     "dy": 9.0
+    }
+   }
+  }
+ },
+ "mouths": {
+  "closed": "talk_neutral",
+  "flat": "talk_flat_mouth",
+  "smile": "talk_smile",
+  "o": "talk_o_mouth",
+  "open": "talk_happy_open",
+  "teeth": "talk_grin_teeth",
+  "grit": "talk_teeth_grit",
+  "wide": "talk_shocked_open_mouth",
+  "pout": "talk_pout"
+ },
+ "eyes": {
+  "open": "talk_neutral",
+  "closed": "calm_closed_eyes"
+ },
+ "ready": {
+  "front": true,
+  "side": false
+ }
+}

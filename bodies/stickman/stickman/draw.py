@@ -258,11 +258,11 @@ def cape(c, O, f):
 COVERING_HATS = ('beanie', 'thief', 'police', 'turban')
 
 
-def head_item(c, O, f, mouth, neck_top):
+def head_item(c, O, f, mouth, neck_top, face=None):
     ang = O['head']; view = O['view']
     g = headlib.geom(view)
     O['head_top'], O['skull_top'], O['head_half_w'] = g['top'], g['skull'], g['half_w']
-    img, pivot, hp = headlib.compose2(view, mouth, hair=True)
+    img, pivot, hp = headlib.compose2(view, mouth, hair=True, **(face or {}))
     O['hat'] = None
     if headlib.HAT and f.get('hat') in ('beanie', 'thief'):
         # a hat hugs the skull: the cuff sits on the brow, the crown just above the head, and the
@@ -412,7 +412,7 @@ def headwear(c, O, f, chin):
         for a, b, d in (((-.14, .245), (-.01, .285), (.09, .345)), ((-.11, .320), (.01, .318), (.135, .255)), ((-.06, .235), (.05, .262), (.14, .250))):
             c.line(S([a, b, d]), sh, .0045)
 
-def character(img, O, outfit='base', origin=(960, 960), hpx=720, mouth='closed', props=None, sockets=None):
+def character(img, O, outfit='base', origin=(960, 960), hpx=720, mouth='closed', props=None, sockets=None, face=None):
     """draw the character on an RGB uint8 image (already supersampled by the caller if wanted)"""
     global SKIN, SHADE
     c = Canvas(img, np.array(origin, float), hpx); f = OUTFITS[outfit] if isinstance(outfit, str) else outfit
@@ -448,7 +448,7 @@ def character(img, O, outfit='base', origin=(960, 960), hpx=720, mouth='closed',
     else:
         arm(c, O, 'a', f); arm(c, O, 'b', f)
     if view == 'back': cape(c, O, f)
-    head_item(c, O, f, mouth, chin)
+    head_item(c, O, f, mouth, chin, face)
     long_hair(c, O, f, chin, front=True)
     headwear(c, O, f, chin)
     attach('front')

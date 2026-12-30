@@ -87,6 +87,8 @@ HAT = HAT_DEFAULT       # the live answer. One switch, one truth: a character fi
                         # comes back on him even if an outfit later names one), and an outfit with no
                         # character file falls back to HAT_DEFAULT for its own hat (thobe, police, thief)
 NECK = None             # the neck's colour: his face, not the rig's white body skin (Main, 30 Dec)
+_RIG = None             # the mouth and eye pieces cut from his own layers (tools/yassin_face_rig.py)
+_RIG_IMG = {}
 _NECK_CACHE = {}
 
 
@@ -152,10 +154,68 @@ def load_character(name, expr=None):
     return c
 
 
-def compose2(view, mouth='closed', hair=True):
+def _rig():
+    global _RIG
+    if _RIG is None:
+        p = os.path.join(DIR2, 'rig', 'rig.json')
+        _RIG = json.load(open(p)) if os.path.exists(p) else {}
+    return _RIG
+
+
+def _rig_img(name):
+    if name not in _RIG_IMG:
+        _RIG_IMG[name] = np.asarray(
+            Image.open(os.path.join(DIR2, 'rig', name)).convert('RGBA')).astype(np.float32)
+    return _RIG_IMG[name]
+
+
+def rig_ready(view):
+    """is there a mouth and eye rig for this view? (tools/yassin_face_rig.py --build makes it)"""
+    r = _rig()
+    return bool(r.get('ready', {}).get(view)) and view in r.get('views', {}) \
+        and os.path.exists(os.path.join(DIR2, 'rig', 'base_%s.png' % view))
+
+
+def rig_compose(view, shape=None, eyes='open', gaze=(0.0, 0.0)):
+    """his neutral head with the mouth and the eyes put back one frame at a time, so a mouth can
+    change per syllable and the lids can close. Every piece is his own art, cut from his layers."""
+    v = _rig()['views'][view]
+    out = _rig_img('base_%s.png' % view).copy()
+    hpx = float(FIT2[view]['px_per_h'])
+
+    def over(name, dx=0.0, dy=0.0):
+        d = v['patches'].get(name)
+        if d is None:
+            return
+        p = _rig_img(name)
+        x, y = int(round(d['x'] + dx)), int(round(d['y'] + dy))
+        h, w = p.shape[:2]; H, W = out.shape[:2]
+        x0, y0 = max(0, x), max(0, y)
+        x1, y1 = min(W, x + w), min(H, y + h)
+        if x1 <= x0 or y1 <= y0:
+            return
+        px = p[y0 - y:y1 - y, x0 - x:x1 - x]
+        a = px[..., 3:4] / 255.0
+        roi = out[y0:y1, x0:x1]
+        roi[..., :3] = px[..., :3] * a + roi[..., :3] * (1 - a)
+        roi[..., 3:4] = np.maximum(roi[..., 3:4], px[..., 3:4])
+
+    if shape:
+        over('mouth_%s_%s.png' % (shape, view))
+    gx, gy = (gaze or (0.0, 0.0))
+    for i in range(len(v['eyes'])):
+        over('eye_%s_%s_%d.png' % (eyes, view, i), gx * hpx, -gy * hpx)
+    return out
+
+
+def compose2(view, mouth='closed', hair=True, shape=None, eyes='open', gaze=(0.0, 0.0)):
     if SET == 'yassin2':
         i = FIT2[view]
-        a = np.asarray(Image.open(os.path.join(DIR2, '%s_%s.png' % (view, EXPR))).convert('RGBA')).astype(np.float32)
+        want_rig = bool(shape) or eyes != 'open' or (gaze and (gaze[0] or gaze[1]))
+        if want_rig and rig_ready(view) and EXPR == 'talk_neutral':
+            a = rig_compose(view, shape, eyes, gaze)
+        else:
+            a = np.asarray(Image.open(os.path.join(DIR2, '%s_%s.png' % (view, EXPR))).convert('RGBA')).astype(np.float32)
         bx, by = i['box0']
         return np.dstack([a[..., :3], a[..., 3]]), (i['pivot'][0] - bx, i['pivot'][1] - by), float(i['px_per_h'])
     """The head as drawn, or the same head with the hair hidden under a hat, with the mouth swapped
