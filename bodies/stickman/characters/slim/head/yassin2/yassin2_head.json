@@ -1,0 +1,138 @@
+{
+ "box": [
+  0,
+  100,
+  1023,
+  912
+ ],
+ "views": {
+  "front": {
+   "pivot": [
+    467.0,
+    901.0
+   ],
+   "px_per_h": 2657.930107526882,
+   "head_box": [
+    133,
+    112,
+    889,
+    902
+   ],
+   "eye": 0.09894917825537294,
+   "brow": 0.11738457648546144,
+   "top": 0.2968475347661188,
+   "half_w": 0.1424040455120101,
+   "face_half": 0.1077906447534766,
+   "over_hair": true,
+   "box0": [
+    0,
+    100
+   ],
+   "hat_w": 0.11318017699115045,
+   "hat_cx": 0.009217699115044248
+  },
+  "side": {
+   "pivot": [
+    659.0,
+    897.0
+   ],
+   "px_per_h": 2614.247311827957,
+   "head_box": [
+    55,
+    122,
+    966,
+    899
+   ],
+   "eye": 0.10098508997429305,
+   "brow": 0.11896349614395886,
+   "top": 0.296452442159383,
+   "half_w": 0.1744287917737789,
+   "face_half": 0.0889357326478149,
+   "over_hair": true,
+   "box0": [
+    0,
+    100
+   ],
+   "hat_w": 0.11318017699115045,
+   "hat_cx": -0.009754241645244214
+  }
+ },
+ "expr": {
+  "front": [
+   "angry",
+   "angry_strong",
+   "anxious",
+   "calm_closed_eyes",
+   "crying",
+   "disgusted",
+   "dizzy_spiral",
+   "embarrassed_blush",
+   "excited",
+   "happy",
+   "kiss",
+   "laugh",
+   "love_heart_eyes",
+   "sad",
+   "scared",
+   "scream",
+   "shocked",
+   "sleepy",
+   "surprised_small",
+   "talk_cute_smile",
+   "talk_flat_mouth",
+   "talk_grin_teeth",
+   "talk_happy_open",
+   "talk_neutral",
+   "talk_o_mouth",
+   "talk_pout",
+   "talk_shocked_open_mouth",
+   "talk_smile",
+   "talk_smirk_teeth",
+   "talk_surprised",
+   "talk_teeth_grit",
+   "tired",
+   "tongue_out",
+   "wink",
+   "wink_smirk",
+   "worried"
+  ],
+  "side": [
+   "angry",
+   "angry_strong",
+   "anxious",
+   "calm_closed_eyes",
+   "crying",
+   "disgusted",
+   "dizzy_spiral",
+   "embarrassed_blush",
+   "excited",
+   "happy",
+   "kiss",
+   "laugh",
+   "love_heart_eyes",
+   "sad",
+   "scared",
+   "scream",
+   "shocked",
+   "sleepy",
+   "surprised_small",
+   "talk_cute_smile",
+   "talk_flat_mouth",
+   "talk_grin_teeth",
+   "talk_happy_open",
+   "talk_neutral",
+   "talk_o_mouth",
+   "talk_pout",
+   "talk_shocked_open_mouth",
+   "talk_smile",
+   "talk_smirk_teeth",
+   "talk_surprised",
+   "talk_teeth_grit",
+   "tired",
+   "tongue_out",
+   "wink",
+   "wink_smirk",
+   "worried"
+  ]
+ }
+}

@@ -1,0 +1,286 @@
+{
+ "name": "walk_side_v2",
+ "views": [
+  "side"
+ ],
+ "fps": 24,
+ "frames": 48,
+ "video_loops": 2,
+ "_comment": "side walk, stride 0.22 H, cadence 1.0 s, head nod in step with the hip bob",
+ "side": {
+  "ik": {
+   "hip_height": {
+    "keys": [
+     [
+      0.0,
+      0.3,
+      "smooth"
+     ],
+     [
+      14.4,
+      0.287,
+      "smooth"
+     ],
+     [
+      24.0,
+      0.3,
+      "smooth"
+     ],
+     [
+      38.4,
+      0.287,
+      "smooth"
+     ],
+     [
+      48.0,
+      0.3,
+      "smooth"
+     ]
+    ]
+   },
+   "hip_x": {
+    "keys": [
+     [
+      0.0,
+      0.0,
+      "linear"
+     ],
+     [
+      48.0,
+      0.0,
+      "linear"
+     ]
+    ]
+   },
+   "foot_x": {
+    "keys": [
+     [
+      0.0,
+      0.11,
+      "linear"
+     ],
+     [
+      28.8,
+      -0.11,
+      "linear"
+     ],
+     [
+      38.4,
+      0.02,
+      "smooth"
+     ],
+     [
+      48.0,
+      0.11,
+      "linear"
+     ]
+    ]
+   },
+   "foot_y": {
+    "keys": [
+     [
+      0.0,
+      0.0,
+      "linear"
+     ],
+     [
+      28.8,
+      0.0,
+      "smooth"
+     ],
+     [
+      38.4,
+      0.055,
+      "smooth"
+     ],
+     [
+      48.0,
+      0.0,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_angle": {
+    "keys": [
+     [
+      0.0,
+      6.0,
+      "smooth"
+     ],
+     [
+      14.4,
+      0.0,
+      "smooth"
+     ],
+     [
+      28.8,
+      -8.0,
+      "smooth"
+     ],
+     [
+      38.4,
+      4.0,
+      "smooth"
+     ],
+     [
+      48.0,
+      6.0,
+      "smooth"
+     ]
+    ]
+   },
+   "torso": {
+    "keys": [
+     [
+      0.0,
+      3.0,
+      "smooth"
+     ],
+     [
+      12.0,
+      3.6,
+      "smooth"
+     ],
+     [
+      24.0,
+      3.0,
+      "smooth"
+     ],
+     [
+      36.0,
+      3.6,
+      "smooth"
+     ],
+     [
+      48.0,
+      3.0,
+      "smooth"
+     ]
+    ]
+   },
+   "head": {
+    "keys": [
+     [
+      0.0,
+      -1.0,
+      "smooth"
+     ],
+     [
+      12.0,
+      1.8,
+      "smooth"
+     ],
+     [
+      24.0,
+      -1.0,
+      "smooth"
+     ],
+     [
+      36.0,
+      1.8,
+      "smooth"
+     ],
+     [
+      48.0,
+      -1.0,
+      "smooth"
+     ]
+    ]
+   },
+   "upper_arm": {
+    "keys": [
+     [
+      0.0,
+      22.0,
+      "smooth"
+     ],
+     [
+      24.0,
+      -22.0,
+      "smooth"
+     ],
+     [
+      48.0,
+      22.0,
+      "smooth"
+     ]
+    ]
+   },
+   "forearm": {
+    "keys": [
+     [
+      0.0,
+      18.0,
+      "smooth"
+     ],
+     [
+      24.0,
+      32.0,
+      "smooth"
+     ],
+     [
+      48.0,
+      18.0,
+      "smooth"
+     ]
+    ]
+   },
+   "upper_arm_f": {
+    "keys": [
+     [
+      0.0,
+      -22.0,
+      "smooth"
+     ],
+     [
+      24.0,
+      22.0,
+      "smooth"
+     ],
+     [
+      48.0,
+      -22.0,
+      "smooth"
+     ]
+    ]
+   },
+   "forearm_f": {
+    "keys": [
+     [
+      0.0,
+      32.0,
+      "smooth"
+     ],
+     [
+      24.0,
+      18.0,
+      "smooth"
+     ],
+     [
+      48.0,
+      32.0,
+      "smooth"
+     ]
+    ]
+   },
+   "hand": {
+    "keys": [
+     [
+      0.0,
+      0.0,
+      "linear"
+     ],
+     [
+      48.0,
+      0.0,
+      "linear"
+     ]
+    ]
+   }
+  },
+  "offset": {
+   "n": 0.0,
+   "f": 0.5
+  }
+ }
+}

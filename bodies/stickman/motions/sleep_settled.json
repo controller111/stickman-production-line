@@ -1,0 +1,309 @@
+{
+ "_comment": "sleep_settled: the lying pose held, with breathing. No descent: the character is already down at frame 0 and stays down, so a shot cuts in on a body that is asleep.",
+ "name": "sleep_settled",
+ "views": [
+  "side"
+ ],
+ "fps": 24,
+ "frames": 120,
+ "phases": {
+  "lie_down": [
+   0,
+   39
+  ],
+  "asleep_side": [
+   40,
+   80
+  ],
+  "wake_up": [
+   81,
+   108
+  ],
+  "stand_end": [
+   109,
+   119
+  ]
+ },
+ "side": {
+  "ik": {
+   "torso": {
+    "keys": [
+     [
+      0,
+      68.0,
+      "smooth"
+     ],
+     [
+      60,
+      67.0,
+      "smooth"
+     ],
+     [
+      119,
+      68.0,
+      "smooth"
+     ]
+    ]
+   },
+   "head": {
+    "keys": [
+     [
+      0,
+      -8.0,
+      "smooth"
+     ],
+     [
+      60,
+      -9.5,
+      "smooth"
+     ],
+     [
+      119,
+      -8.0,
+      "smooth"
+     ]
+    ]
+   },
+   "hip_x": {
+    "keys": [
+     [
+      0,
+      -0.235,
+      "smooth"
+     ],
+     [
+      119,
+      -0.235,
+      "smooth"
+     ]
+    ]
+   },
+   "hip_height": {
+    "keys": [
+     [
+      0,
+      0.053,
+      "smooth"
+     ],
+     [
+      60,
+      0.056,
+      "smooth"
+     ],
+     [
+      119,
+      0.053,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_x": {
+    "keys": [
+     [
+      0,
+      0.0,
+      "smooth"
+     ],
+     [
+      119,
+      0.0,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_x_f": {
+    "keys": [
+     [
+      0,
+      -0.01,
+      "smooth"
+     ],
+     [
+      119,
+      -0.01,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_y": {
+    "keys": [
+     [
+      0,
+      0.0,
+      "smooth"
+     ],
+     [
+      119,
+      0.0,
+      "smooth"
+     ]
+    ]
+   },
+   "foot_angle": {
+    "keys": [
+     [
+      0,
+      0.0,
+      "smooth"
+     ],
+     [
+      119,
+      0.0,
+      "smooth"
+     ]
+    ]
+   },
+   "upper_arm": {
+    "keys": [
+     [
+      0,
+      -6.0,
+      "smooth"
+     ],
+     [
+      60,
+      -3.0,
+      "smooth"
+     ],
+     [
+      119,
+      -6.0,
+      "smooth"
+     ]
+    ]
+   },
+   "forearm": {
+    "keys": [
+     [
+      0,
+      16.0,
+      "smooth"
+     ],
+     [
+      60,
+      20.0,
+      "smooth"
+     ],
+     [
+      119,
+      16.0,
+      "smooth"
+     ]
+    ]
+   },
+   "upper_arm_f": {
+    "keys": [
+     [
+      0,
+      2.0,
+      "smooth"
+     ],
+     [
+      11,
+      2.0,
+      "smooth"
+     ],
+     [
+      22,
+      2.0,
+      "smooth"
+     ],
+     [
+      39,
+      2.0,
+      "smooth"
+     ],
+     [
+      80,
+      2.0,
+      "smooth"
+     ],
+     [
+      92,
+      2.0,
+      "smooth"
+     ],
+     [
+      100,
+      2.0,
+      "smooth"
+     ],
+     [
+      108,
+      2.0,
+      "smooth"
+     ]
+    ]
+   },
+   "forearm_f": {
+    "keys": [
+     [
+      0,
+      8.0,
+      "smooth"
+     ],
+     [
+      11,
+      8.0,
+      "smooth"
+     ],
+     [
+      22,
+      8.0,
+      "smooth"
+     ],
+     [
+      39,
+      8.0,
+      "smooth"
+     ],
+     [
+      80,
+      8.0,
+      "smooth"
+     ],
+     [
+      92,
+      8.0,
+      "smooth"
+     ],
+     [
+      100,
+      8.0,
+      "smooth"
+     ],
+     [
+      108,
+      8.0,
+      "smooth"
+     ]
+    ]
+   },
+   "hand": {
+    "keys": [
+     [
+      0,
+      0.0,
+      "smooth"
+     ],
+     [
+      60,
+      0.0,
+      "smooth"
+     ]
+    ]
+   }
+  }
+ },
+ "seat": {
+  "surface_height_H": 0.0,
+  "hip_x_from_feet_H": -0.235,
+  "hip_height_H": 0.053,
+  "edge_x_H": -0.085
+ },
+ "shadow_x_H": 0.0,
+ "eyes_closed": [
+  36,
+  84
+ ]
+}

@@ -65,3 +65,75 @@ def compose(view, mouth='closed'):
         a = m[..., 3:4]/255.0; out[..., :3] = m[..., :3]*a+out[..., :3]*(1-a)
     px, py = SPEC['head_pivot_px'][view]
     return out, (px-CROP[view][0], py-CROP[view][1]), 1166.0
+
+
+# ---------------------------------------------------------------- the fitted head (yassin_head.json)
+FITP = os.path.join(DIR, 'yassin_head.json')
+FIT = json.load(open(FITP)) if os.path.exists(FITP) else {}
+
+
+SET = 'yassin'          # which head the engine mounts: his turnaround head, or the head set he sent on 30 Dec
+EXPR = 'talk_neutral'
+DIR2 = os.path.join(DIR, 'yassin2')
+FIT2 = json.load(open(os.path.join(DIR2, 'yassin2_head.json')))['views']
+
+
+HAT = True              # Main, 30 Dec: the beanie is off this character for good
+NECK = None             # the neck's colour: his face, not the rig's white body skin (Main, 30 Dec)
+_NECK_CACHE = {}
+
+
+def face_colour():
+    """the most common colour in the middle of his face, straight off his own layer"""
+    if 'c' in _NECK_CACHE: return _NECK_CACHE['c']
+    from collections import Counter
+    a = np.asarray(Image.open(os.path.join(DIR2, 'front_talk_neutral.png')).convert('RGBA'))
+    hh, ww = a.shape[:2]
+    sub = a[int(hh * 0.45):int(hh * 0.75), int(ww * 0.30):int(ww * 0.70)]
+    px = [tuple(int(v) for v in p[:3]) for p in sub.reshape(-1, 4) if p[3] > 200]
+    c = Counter(px).most_common(1)[0][0]
+    _NECK_CACHE['c'] = c
+    return c
+
+
+def set_head(name, expr=None, hat=None):
+    global SET, EXPR, HAT, NECK
+    SET = name
+    if expr: EXPR = expr
+    if hat is not None: HAT = bool(hat)
+    NECK = face_colour() if name == 'yassin2' else None
+
+
+def compose2(view, mouth='closed', hair=True):
+    if SET == 'yassin2':
+        i = FIT2[view]
+        a = np.asarray(Image.open(os.path.join(DIR2, '%s_%s.png' % (view, EXPR))).convert('RGBA')).astype(np.float32)
+        bx, by = i['box0']
+        return np.dstack([a[..., :3], a[..., 3]]), (i['pivot'][0] - bx, i['pivot'][1] - by), float(i['px_per_h'])
+    """The head as drawn, or the same head with the hair hidden under a hat, with the mouth swapped
+    in. Returns RGB + alpha, the same order the engine canvas uses, the chin pivot in layer px, and
+    the layer's px per H. Layers come from headfit.py, so face, hair and mouth share one box."""
+    info = FIT[view]
+    p = os.path.join(DIR, 'yassin_%s_%s.png' % (view, 'head' if hair else 'face'))
+    a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32)
+    out = np.dstack([a[..., :3], a[..., 3]])
+    mp = os.path.join(DIR, 'yassin_%s_mouth_%s.png' % (view, mouth))
+    if mouth and os.path.exists(mp):
+        m = np.asarray(Image.open(mp).convert('RGBA')).astype(np.float32)
+        al = m[..., 3:4] / 255.0
+        out[..., :3] = m[..., :3] * al + out[..., :3] * (1 - al)
+    return out, tuple(info['pivot']), float(info['px_per_h'])
+
+
+def geom(view):
+    if SET == 'yassin2':
+        i = FIT2[view]
+        return dict(top=i['top'], skull=i['brow'], half_w=i['half_w'], eye=i['eye'],
+                    brow=i['brow'], face_half=i['face_half'], over_hair=True,
+                    hat_w=i.get('hat_w'), hat_cx=i.get('hat_cx') or 0.0)
+    """the head's own measurements, in H above the chin: the top of the art, the top of the skull
+    under the hair, and the half width - what a hat has to fit to"""
+    i = FIT[view]; hp = float(i['px_per_h']); py = i['pivot'][1]
+    return dict(top=(py - i['content_top']) / hp, skull=(py - i['skull_top']) / hp,
+                half_w=(i['size'][0] / 2.0) / hp, eye=(py - i.get('eye_top', i['skull_top'])) / hp,
+                face_half=i.get('face_half', i['size'][0] / 2.0) / hp)

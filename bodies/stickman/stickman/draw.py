@@ -255,15 +255,55 @@ def cape(c, O, f):
     pts = pts.copy(); pts[:, 1] = np.maximum(pts[:, 1], 0.012)
     c.poly(smooth(pts, 1), col)
 
+COVERING_HATS = ('beanie', 'thief', 'police', 'turban')
+
+
 def head_item(c, O, f, mouth, neck_top):
     ang = O['head']; view = O['view']
-    img, pivot, hp = headlib.compose(view, mouth)
+    g = headlib.geom(view)
+    O['head_top'], O['skull_top'], O['head_half_w'] = g['top'], g['skull'], g['half_w']
+    img, pivot, hp = headlib.compose2(view, mouth, hair=True)
+    O['hat'] = None
+    if headlib.HAT and f.get('hat') in ('beanie', 'thief'):
+        # a hat hugs the skull: the cuff sits on the brow, the crown just above the head, and the
+        # hair above the cuff is hidden under it instead of flaring out through the dome
+        g2 = headlib.geom(view)
+        brow = max(g2.get('brow') or 0, g2['eye']) + .008
+        cuff_top = brow + .046
+        yrow = int(round(pivot[1] - cuff_top * hp))
+        al = img[..., 3] > 40
+        row = np.nonzero(al[yrow])[0] if 0 <= yrow < al.shape[0] else []
+        ybrow = int(round(pivot[1] - brow * hp))
+        rowb = np.nonzero(al[ybrow])[0] if 0 <= ybrow < al.shape[0] else []
+        wc = (max(abs(rowb.min() - pivot[0]), abs(rowb.max() - pivot[0])) / hp if len(rowb)
+              else g2['half_w']) * 1.01                       # the brim follows the head at the brow
+        # over bare skin the dome hugs the skull; over a hair mass it follows the head's own outline
+        if g2.get('hat_w'):
+            w = wc = g2['hat_w']
+        else:
+            w = wc if g2.get('over_hair') else g2['face_half'] * 1.05
+        hx = g2.get('hat_cx') or 0.0
+        if yrow > 0:
+            # hide only the hair the hat actually covers: what is above the brim's bottom edge and
+            # inside the hat's own width. Hair outside it keeps its own outline.
+            cols = np.abs(np.arange(img.shape[1]) - pivot[0] - hx * hp) <= wc * hp
+            if view == 'side':
+                # in profile the hair sweeps back past the hat: keep the sweep behind it, take the
+                # hair over the forehead off like the front view does
+                xcut = int(round(pivot[0] + hx * hp - wc * hp))
+                img[:ybrow + 1, max(0, xcut):, 3] = 0
+            else:
+                img[:ybrow + 1, :, 3] = 0             # front and back: nothing of the hair above the brim
+        O['hat'] = dict(brow=brow, cuff_top=cuff_top, crown=g2['top'] + .004, w=w, wc=wc, cx=hx)
     k = c.h/hp; a = math.radians(ang)
     A = np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]])*k      # CCW on screen
     target = c.o+neck_top*[c.h, -c.h]
     Mx = np.hstack([A, (target-A @ np.array(pivot, float))[:, None]])
     h, w = img.shape[:2]; corners = (Mx[:, :2] @ np.array([[0, w, w, 0], [0, 0, h, h]], float)).T+Mx[:, 2]
-    x0, y0 = np.maximum(np.floor(corners.min(0)).astype(int)-1, 0); x1, y1 = np.minimum(np.ceil(corners.max(0)).astype(int)+1, [c.a.shape[1], c.a.shape[0]])
+    CH, CW = c.a.shape[:2]
+    x0, y0 = np.maximum(np.floor(corners.min(0)).astype(int)-1, 0)
+    x1, y1 = np.minimum(np.ceil(corners.max(0)).astype(int)+1, [CW, CH])
+    x0, y0 = int(min(x0, CW-1)), int(min(y0, CH-1)); x1, y1 = int(max(x1, x0+1)), int(max(y1, y0+1))
     pre = img.copy(); pre[..., :3] *= pre[..., 3:4]/255.0
     if k < 0.75: pre = cv2.GaussianBlur(pre, (0, 0), 0.45/k)
     Mx[:, 2] -= (x0, y0); wp = cv2.warpAffine(pre, Mx, (int(x1-x0), int(y1-y0)), flags=cv2.INTER_LINEAR)
@@ -296,7 +336,7 @@ def headwear(c, O, f, chin):
     q = lambda p: place(p, chin, O['head'])
     cx = -.006 if side else 0.0
     S = lambda pts: q([(x+cx, y) for x, y in pts])
-    kind = f.get('hat'); face = f.get('face')
+    kind = f.get('hat') if headlib.HAT else None; face = f.get('face')
     if face == 'mask' and view != 'back':
         if side:
             c.poly(S(smooth([(-.02, .135), (.105, .150), (.112, .100), (.040, .095)], 2)), (28, 26, 30))
@@ -331,11 +371,28 @@ def headwear(c, O, f, chin):
         x0, x1 = (-.122, .110) if side else (-.122, .122)
         for y in (.252, .278): c.tube(S([(x0, y-.006), ((x0+x1)/2, y+.004), (x1, y-.006)]), .016, (26, 24, 28))
     elif kind in ('beanie', 'thief'):
+        # fitted to the head it is on: the crown sits on the top of the art, the cuff on the brow,
+        # and the bobble rests on the crown instead of floating above it
         col = (28, 44, 84) if kind == 'beanie' else (40, 40, 46)
-        c.poly(S(smooth([(-.128, .205), (-.118, .285), (-.06, .335), (.02, .342), (.09, .318), (.124, .262), (.124, .205)], 2)), col)
-        c.poly(S([(-.134, .232), (.130, .232), (.130, .188), (-.134, .188)]), dk(col, .85))
-        for x in np.linspace(-.11, .11, 9): c.line(S([(x, .192), (x, .228)]), dk(col, .6), .0035)
-        if kind == 'beanie': c.ball(S([(0, .356)])[0], .030, (246, 246, 246))
+        h = O.get('hat')
+        if h:
+            w, wc, crown, band_top, band_bot = h['w'], h['wc'], h['crown'], h['cuff_top'], h['brow']
+        else:
+            top = O.get('head_top', .298); hw = O.get('head_half_w', .136)
+            crown = top + .004; band_top = crown - .075; band_bot = band_top - .046
+            w = wc = hw * .90
+        hx = (h or {}).get('cx', 0.0)
+        if hx:
+            S0 = S
+            S = lambda pts: S0([(x + hx, y) for x, y in pts])
+        arc = [(w * math.cos(a), band_top + (crown - band_top) * math.sin(a))
+               for a in np.linspace(0.0, math.pi, 25)]
+        c.poly(S(arc + [(-w, band_top), (w, band_top)]), col)          # the dome
+        c.poly(S([(-wc, band_top + .004), (wc, band_top + .004),
+                  (wc, band_bot), (-wc, band_bot)]), dk(col, .88))     # the rolled brim
+        for x in np.linspace(-wc * .88, wc * .88, 9):
+            c.line(S([(x, band_bot + .005), (x, band_top + .001)]), dk(col, .62), .0035)
+        if kind == 'beanie': c.ball(S([(0, crown + .021)])[0], .026, (246, 246, 246))
     elif kind == 'police':
         col = (24, 36, 74)
         c.poly(S([(-.150, .300), (-.090, .338), (0, .352), (.090, .338), (.150, .300), (.112, .246), (-.112, .246)]), col)
@@ -381,7 +438,7 @@ def character(img, O, outfit='base', origin=(960, 960), hpx=720, mouth='closed',
     if view == 'side': arm(c, O, 'b', f, False)
     for t in (far, near):
         legs_cloth(c, O, t, f); shoe(c, O, t, f['shoes'][0], rgb(f['shoes'][1]) if len(f['shoes']) > 1 else SKIN)
-    c.tube([collar-up*.012, chin+(chin-collar)*1.15], W_NECK, SKIN)
+    c.tube([collar-up*.012, chin+(chin-collar)*1.15], W_NECK, headlib.NECK or SKIN)
     body_clothes(c, O, f)
     long_hair(c, O, f, chin)
     backpack(c, O, f, 'front')

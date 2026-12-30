@@ -1,0 +1,76 @@
+{
+ "front": {
+  "pivot": [
+   322.0,
+   696.0
+  ],
+  "px_per_h": 2332.0,
+  "box": [
+   40,
+   59,
+   358,
+   409
+  ],
+  "skull_top": 286.0,
+  "content_top": 2.0,
+  "eye_top": 294.0,
+  "face_half": 218.0,
+  "chin": 696.0,
+  "size": [
+   636,
+   700
+  ],
+  "mouth": [
+   235,
+   531,
+   386,
+   674
+  ]
+ },
+ "side": {
+  "pivot": [
+   342.0,
+   694.0
+  ],
+  "px_per_h": 2332.0,
+  "box": [
+   35,
+   60,
+   356,
+   409
+  ],
+  "skull_top": 288.0,
+  "content_top": 0.0,
+  "eye_top": 296.0,
+  "face_half": 244.0,
+  "chin": 694.0,
+  "size": [
+   642,
+   698
+  ],
+  "mouth": null
+ },
+ "back": {
+  "pivot": [
+   318.0,
+   696.0
+  ],
+  "px_per_h": 2332.0,
+  "box": [
+   32,
+   59,
+   351,
+   409
+  ],
+  "skull_top": 574.0,
+  "content_top": 2.0,
+  "eye_top": 582.0,
+  "face_half": 216.0,
+  "chin": 696.0,
+  "size": [
+   638,
+   700
+  ],
+  "mouth": null
+ }
+}

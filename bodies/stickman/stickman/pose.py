@@ -12,7 +12,7 @@ def front(mot, view, p):
         O['foot_'+tag] = info['tilt']; O['depth_'+tag] = float(J['ankle_'+s][2])*(1 if view == 'front' else -1)
     O['torso'] = -math.degrees(math.atan2(*(O['neck']-O['pelvis'])))+0.0 if np.any(O['neck']-O['pelvis']) else 0.0
     O['torso'] = math.degrees(math.atan2(-(O['neck']-O['pelvis'])[0], (O['neck']-O['pelvis'])[1]))
-    O['head'] = info['roll']+info['head_tilt'] if info['free'] else info['roll']
+    O['head'] = info['roll']+info['head_tilt']      # head_tilt is 0 unless a motion asks for a nod
     return O
 
 L = lambda a, b: math.hypot(SPEC['front'][b][0]-SPEC['front'][a][0], SPEC['front'][b][1]-SPEC['front'][a][1])
