@@ -77,8 +77,20 @@ EXPR = 'talk_neutral'
 CHAR_DIR = os.path.join(ROOT, 'characters', 'slim', 'characters')
 CHAR = None             # the character file last applied (see load_character)
 _CHAR_CACHE = {}
-DIR2 = os.path.join(DIR, 'yassin2')
-FIT2 = json.load(open(os.path.join(DIR2, 'yassin2_head.json')))['views']
+# every head set on the line is a directory of <view>_<expression>.png on one canvas, plus a
+# <set>_head.json with its fit. yassin2 is the boy; ragab is the old man. Both are cut out of the
+# drawings they sent, and both are drawn by this code: the set name is the only thing that changes.
+def _set_dir(name):
+    return os.path.join(DIR, name)
+
+
+def _set_fit(name):
+    p = os.path.join(DIR, name, '%s_head.json' % name)
+    return json.load(open(p, encoding='utf-8'))['views'] if os.path.exists(p) else {}
+
+
+DIR2 = _set_dir(SET)                     # the set in use, and its fit
+FIT2 = _set_fit(SET)
 
 
 HAT_DEFAULT = True      # may an outfit's own hat be drawn when no character file says otherwise?
@@ -107,11 +119,17 @@ def face_colour():
 
 def _neck():
     global NECK
-    NECK = face_colour() if SET == 'yassin2' else None
+    NECK = face_colour() if os.path.exists(os.path.join(DIR2, 'front_talk_neutral.png')) else None
 
 
 def set_head(name, expr=None, hat=None):
-    global SET, EXPR, HAT
+    global SET, EXPR, HAT, DIR2, FIT2, _RIG
+    if name != SET:                       # a different set: its own directory, its own fit, its
+        DIR2 = _set_dir(name)             # own rig. Nothing from the last one is carried over.
+        FIT2 = _set_fit(name)
+        _RIG = None
+        _RIG_IMG.clear()
+        _NECK_CACHE.clear()
     SET = name
     if expr: EXPR = expr
     if hat is not None: HAT = bool(hat)
@@ -210,7 +228,7 @@ def rig_compose(view, shape=None, eyes='open', gaze=(0.0, 0.0)):
 
 
 def compose2(view, mouth='closed', hair=True, shape=None, eyes='open', gaze=(0.0, 0.0)):
-    if SET == 'yassin2':
+    if FIT2 and view in FIT2:
         i = FIT2[view]
         want_rig = bool(shape) or eyes != 'open' or (gaze and (gaze[0] or gaze[1]))
         if want_rig and rig_ready(view) and EXPR == 'talk_neutral':
@@ -235,7 +253,7 @@ def compose2(view, mouth='closed', hair=True, shape=None, eyes='open', gaze=(0.0
 
 
 def geom(view):
-    if SET == 'yassin2':
+    if FIT2 and view in FIT2:
         i = FIT2[view]
         return dict(top=i['top'], skull=i['brow'], half_w=i['half_w'], eye=i['eye'],
                     brow=i['brow'], face_half=i['face_half'], over_hair=True,

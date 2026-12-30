@@ -1,0 +1,11 @@
+{
+ "bawwab": {
+  "_comment": "The doorman of a Cairo building: a galabeya in a washed grey-blue, worn leather shoes, nothing on his head. The engine's robe gives the galabeya its shape; the colour is the one a man wears every day.",
+  "robe": "#8d97a4",
+  "top": "#8d97a4",
+  "sleeve": 1.0,
+  "trim": "#7c8592",
+  "shoes": ["boot", "#3f3327"],
+  "character": "ragab"
+ }
+}

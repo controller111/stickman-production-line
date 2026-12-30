@@ -1,0 +1,98 @@
+{
+ "box": [
+  0,
+  0,
+  459,
+  412
+ ],
+ "views": {
+  "front": {
+   "pivot": [
+    229.5,
+    400.0
+   ],
+   "px_per_h": 1162.398921832884,
+   "head_box": [
+    2,
+    55,
+    458,
+    408
+   ],
+   "eye": 0.14624927536231885,
+   "brow": 0.14624927536231885,
+   "top": 0.2968,
+   "half_w": 0.19657623188405798,
+   "face_half": 0.19184463768115942,
+   "over_hair": false,
+   "box0": [
+    0,
+    0
+   ]
+  },
+  "side": {
+   "pivot": [
+    229.5,
+    400.0
+   ],
+   "px_per_h": 1179.245283018868,
+   "head_box": [
+    0,
+    50,
+    418,
+    408
+   ],
+   "eye": 0.146704,
+   "brow": 0.146704,
+   "top": 0.2968,
+   "half_w": 0.177656,
+   "face_half": 0.134832,
+   "over_hair": false,
+   "box0": [
+    0,
+    0
+   ]
+  }
+ },
+ "expr": {
+  "front": [
+   "talk_neutral",
+   "happy",
+   "talk_open",
+   "sad",
+   "angry",
+   "talk_happy_open",
+   "laugh",
+   "smirk",
+   "crying",
+   "talk_o_mouth",
+   "talk_smile",
+   "love_heart_eyes",
+   "dizzy_spiral",
+   "tired",
+   "tongue_out",
+   "scream",
+   "embarrassed_blush",
+   "surprised_small"
+  ],
+  "side": [
+   "talk_neutral",
+   "happy",
+   "talk_open",
+   "sad",
+   "angry",
+   "talk_happy_open",
+   "laugh",
+   "smirk",
+   "crying",
+   "talk_o_mouth",
+   "talk_smile",
+   "love_heart_eyes",
+   "dizzy_spiral",
+   "tired",
+   "tongue_out",
+   "scream",
+   "embarrassed_blush",
+   "surprised_small"
+  ]
+ }
+}

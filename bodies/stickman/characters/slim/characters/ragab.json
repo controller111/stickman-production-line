@@ -1,0 +1,8 @@
+{
+ "_comment": "Am Ragab, the bawwab. The outfit he wears names this file, so a shot that dresses him in it gets his own head set, his expression and no hat, with no call to remember.",
+ "name": "ragab",
+ "head_set": "ragab",
+ "expression": "talk_neutral",
+ "hat": false,
+ "outfit": "bawwab"
+}
